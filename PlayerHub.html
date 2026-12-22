@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultileague Players — Historial e Inscripciones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { navy: '#0C324A', crimson: '#C11720', steel: '#679CBC', cream: '#FEF1D5' }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-cream text-navy min-h-screen flex flex-col">
+
+  <header class="bg-navy text-cream border-b-2 border-crimson px-4 py-3 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-lg font-extrabold"><span class="text-crimson">Ulti</span>league <span class="text-steel font-bold text-sm">Players</span></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="switchTab('historial')" id="tab-historial" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream">Mi Historial</button>
+        <button type="button" onclick="switchTab('inscripcion')" id="tab-inscripcion" class="px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10">Inscripciones</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto p-3 sm:p-5 space-y-4 flex-1">
+
+    <!-- VISTA 1: MI HISTORIAL ANALÍTICO -->
+    <section id="view-historial" class="space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-navy/70 mb-1">Jugador</label>
+          <select id="selPlayer" onchange="renderDashboard()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-bold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-navy/70 mb-1">Torneo</label>
+          <select id="selTournament" onchange="renderDashboard()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-bold">
+            <option value="ALL">Todos los torneos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-navy/70 mb-1">Fase</label>
+          <select id="selPhase" onchange="renderDashboard()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-bold">
+            <option value="ALL">Todas las fases</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+
+      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
+        <h2 class="text-sm font-extrabold"><i class="fa-solid fa-clock-rotate-left text-crimson mr-1"></i> Registro por Partido</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="border-b border-steel/30 text-navy/70 uppercase text-[10px]">
+                <th class="py-1.5 px-2">Fecha</th>
+                <th class="py-1.5 px-2">Torneo</th>
+                <th class="py-1.5 px-2">Rival</th>
+                <th class="py-1.5 px-1.5 text-center">G</th>
+                <th class="py-1.5 px-1.5 text-center">A</th>
+                <th class="py-1.5 px-1.5 text-center">D</th>
+                <th class="py-1.5 px-1.5 text-center">Cal</th>
+              </tr>
+            </thead>
+            <tbody id="statsBody" class="divide-y divide-cream"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: SOLICITUDES DE INSCRIPCIÓN -->
+    <section id="view-inscripcion" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-3">
+        <h2 class="text-sm font-extrabold"><i class="fa-solid fa-user-plus text-crimson mr-1"></i> Solicitar unirme a un Equipo</h2>
+        <form onsubmit="submitRequest(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <input id="reqPlayerName" required placeholder="Tu nombre completo *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <input id="reqTournament" required placeholder="Nombre o ID del torneo *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <input id="reqTeam" required placeholder="Equipo destino *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <input id="reqMsg" placeholder="Mensaje o posición (opcional)" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" class="bg-navy hover:bg-navy/90 text-cream font-bold px-4 py-2 rounded-xl">Enviar Solicitud</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
+        <h3 class="text-sm font-extrabold">Solicitudes Recientes</h3>
+        <div id="requestsList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const API_URL = 'PEGA_AQUI_TU_URL_EXEC_DE_PLAYERS';
+    let db = { perfiles: [], membresias: [], solicitudes: [], est_historicas: [] };
+
+    function switchTab(tab) {
+      const isHist = tab === 'historial';
+      document.getElementById('view-historial').classList.toggle('hidden', !isHist);
+      document.getElementById('view-inscripcion').classList.toggle('hidden', isHist);
+      document.getElementById('tab-historial').className = isHist
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
+      document.getElementById('tab-inscripcion').className = !isHist
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
+    }
+
+    async function loadData() {
+      if (!API_URL || API_URL.startsWith('PEGA_')) return;
+      const res = await fetch(`${API_URL}?_t=${Date.now()}`);
+      const json = await res.json();
+      if (json.ok && json.data) {
+        db = json.data;
+        populateFilters();
+        renderDashboard();
+        renderRequests();
+      }
+    }
+
+    function populateFilters() {
+      const pSel = document.getElementById('selPlayer');
+      const tSel = document.getElementById('selTournament');
+      const fSel = document.getElementById('selPhase');
+
+      pSel.innerHTML = db.perfiles.map(p =>
+        `<option value="${p.jugador_id}">${p.nombre_completo}</option>`
+      ).join('') || '<option value="">Sin jugadores aún</option>';
+
+      const torneos = Array.from(new Set(db.est_historicas.map(r => r.nombre_torneo).filter(Boolean)));
+      tSel.innerHTML = '<option value="ALL">Todos los torneos</option>' +
+        torneos.map(t => `<option value="${t}">${t}</option>`).join('');
+
+      const fases = Array.from(new Set(db.est_historicas.map(r => r.fase_temporada).filter(Boolean)));
+      fSel.innerHTML = '<option value="ALL">Todas las fases</option>' +
+        fases.map(f => `<option value="${f}">${f}</option>`).join('');
+    }
+
+    function renderDashboard() {
+      const pid = document.getElementById('selPlayer').value;
+      const t = document.getElementById('selTournament').value;
+      const f = document.getElementById('selPhase').value;
+
+      const rows = db.est_historicas.filter(r =>
+        String(r.jugador_id) === String(pid) &&
+        (t === 'ALL' || r.nombre_torneo === t) &&
+        (f === 'ALL' || r.fase_temporada === f)
+      );
+
+      const g = rows.reduce((s, r) => s + (Number(r.goles) || 0), 0);
+      const a = rows.reduce((s, r) => s + (Number(r.asistencias) || 0), 0);
+      const d = rows.reduce((s, r) => s + (Number(r.defensas) || 0), 0);
+      const c = rows.reduce((s, r) => s + (Number(r.callahans) || 0), 0);
+      const avg = (val) => rows.length ? (val / rows.length).toFixed(1) : '0.0';
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="bg-white/95 rounded-2xl p-3 border border-steel/40"><div class="text-[10px] font-bold text-navy/60 uppercase">Goles</div><div class="text-xl font-extrabold text-crimson">${g}</div><div class="text-[10px] text-navy/70">Prom: ${avg(g)}/pj</div></div>
+        <div class="bg-white/95 rounded-2xl p-3 border border-steel/40"><div class="text-[10px] font-bold text-navy/60 uppercase">Asistencias</div><div class="text-xl font-extrabold text-navy">${a}</div><div class="text-[10px] text-navy/70">Prom: ${avg(a)}/pj</div></div>
+        <div class="bg-white/95 rounded-2xl p-3 border border-steel/40"><div class="text-[10px] font-bold text-navy/60 uppercase">Defensas</div><div class="text-xl font-extrabold text-steel">${d}</div><div class="text-[10px] text-navy/70">Prom: ${avg(d)}/pj</div></div>
+        <div class="bg-white/95 rounded-2xl p-3 border border-steel/40"><div class="text-[10px] font-bold text-navy/60 uppercase">Callahans</div><div class="text-xl font-extrabold text-navy">${c}</div><div class="text-[10px] text-navy/70">${rows.length} partidos</div></div>
+      `;
+
+      document.getElementById('statsBody').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td class="py-1.5 px-2 whitespace-nowrap">${r.fecha_partido || '—'}</td>
+          <td class="py-1.5 px-2 font-bold">${r.nombre_torneo || '—'}</td>
+          <td class="py-1.5 px-2">${r.rival || '—'}</td>
+          <td class="py-1.5 px-1.5 text-center font-bold text-crimson">${r.goles || 0}</td>
+          <td class="py-1.5 px-1.5 text-center">${r.asistencias || 0}</td>
+          <td class="py-1.5 px-1.5 text-center">${r.defensas || 0}</td>
+          <td class="py-1.5 px-1.5 text-center">${r.callahans || 0}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="py-3 text-center text-navy/60">Sin registros para este filtro.</td></tr>';
+    }
+
+    function renderRequests() {
+      const box = document.getElementById('requestsList');
+      box.innerHTML = db.solicitudes.length ? db.solicitudes.map(s => `
+        <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-bold">${s.nombre_jugador}</span> → <strong>${s.equipo_destino}</strong> (${s.nombre_torneo})
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-steel/30">${s.estado}</span>
+        </div>
+      `).join('') : '<p class="text-navy/60">No hay solicitudes aún.</p>';
+    }
+
+    async function submitRequest(e) {
+      e.preventDefault();
+      if (!API_URL || API_URL.startsWith('PEGA_')) { alert('Configura primero API_URL'); return; }
+      const payload = {
+        action: 'addRequest',
+        data: {
+          nombre_jugador: document.getElementById('reqPlayerName').value.trim(),
+          nombre_torneo: document.getElementById('reqTournament').value.trim(),
+          equipo_destino: document.getElementById('reqTeam').value.trim(),
+          mensaje: document.getElementById('reqMsg').value.trim()
+        }
+      };
+      await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      e.target.reset();
+      loadData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
