@@ -22,13 +22,19 @@
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="text-lg font-extrabold"><span class="text-crimson">Ulti</span>league <span class="text-steel font-bold text-sm">Players</span></span>
+        <span id="demoBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-navy">Demo activa</span>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <button type="button" onclick="switchTab('historial')" id="tab-historial" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream">Mi Historial</button>
         <button type="button" onclick="switchTab('inscripcion')" id="tab-inscripcion" class="px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10">Inscripciones</button>
+        <button type="button" onclick="loadDemoData(true)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-steel text-navy hover:bg-steel/80">
+          Cargar Demo
+        </button>
       </div>
     </div>
   </header>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-navy text-cream border-l-4 border-crimson px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold"></div>
 
   <main class="max-w-5xl w-full mx-auto p-3 sm:p-5 space-y-4 flex-1">
 
@@ -55,6 +61,15 @@
 
       <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
 
+      <!-- GRÁFICO DE EVOLUCIÓN POR PARTIDO -->
+      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-sm font-extrabold"><i class="fa-solid fa-chart-line text-crimson mr-1"></i> Evolución por Partido (Goles + Asistencias)</h2>
+          <span id="avgBenchmarkLabel" class="text-[11px] font-bold text-navy/70"></span>
+        </div>
+        <div id="evolutionChartBox" class="pt-2"></div>
+      </div>
+
       <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
         <h2 class="text-sm font-extrabold"><i class="fa-solid fa-clock-rotate-left text-crimson mr-1"></i> Registro por Partido</h2>
         <div class="overflow-x-auto">
@@ -76,14 +91,14 @@
       </div>
     </section>
 
-    <!-- VISTA 2: SOLICITUDES DE INSCRIPCIÓN -->
+    <!-- VISTA 2: SOLICITUDES Y APROBACIÓN -->
     <section id="view-inscripcion" class="hidden space-y-4">
       <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-3">
         <h2 class="text-sm font-extrabold"><i class="fa-solid fa-user-plus text-crimson mr-1"></i> Solicitar unirme a un Equipo</h2>
         <form onsubmit="submitRequest(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <input id="reqPlayerName" required placeholder="Tu nombre completo *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
-          <input id="reqTournament" required placeholder="Nombre o ID del torneo *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
-          <input id="reqTeam" required placeholder="Equipo destino *" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <input id="reqTournament" required placeholder="Nombre o ID del torneo *" value="Copa Santiago 2026" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
+          <input id="reqTeam" required placeholder="Equipo destino *" value="Clovers" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
           <input id="reqMsg" placeholder="Mensaje o posición (opcional)" class="rounded-xl border border-steel/50 bg-cream/40 px-3 py-2" />
           <div class="sm:col-span-2 flex justify-end">
             <button type="submit" class="bg-navy hover:bg-navy/90 text-cream font-bold px-4 py-2 rounded-xl">Enviar Solicitud</button>
@@ -91,8 +106,11 @@
         </form>
       </div>
 
-      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-2">
-        <h3 class="text-sm font-extrabold">Solicitudes Recientes</h3>
+      <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-sm font-extrabold"><i class="fa-solid fa-clipboard-check text-navy mr-1"></i> Panel de Aprobación (Capitán / Admin)</h3>
+          <input id="reviewerName" value="Capitán Clovers" class="rounded-lg border border-steel/40 bg-cream/40 px-2.5 py-1 text-xs font-bold" />
+        </div>
         <div id="requestsList" class="space-y-2 text-xs"></div>
       </div>
     </section>
@@ -100,8 +118,36 @@
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
+
+    const DEMO_DB = {
+      perfiles: [
+        { jugador_id: 'J-TEST-01', nombre_completo: 'Camila Soto (Demo)', alias: 'Cami', posicion: 'Handler', club_actual: 'Clovers' },
+        { jugador_id: 'J-TEST-02', nombre_completo: 'Tomás Pérez (Demo)', alias: 'Tomi', posicion: 'Cutter', club_actual: 'Gravedad Zero' }
+      ],
+      membresias: [
+        { membresia_id: 'M-01', jugador_id: 'J-TEST-01', club: 'Clovers', equipo_torneo: 'Clovers', id_torneo: 'TOR-DEMO-2026', rol: 'Jugador', estado: 'ACTIVO' }
+      ],
+      solicitudes: [
+        { solicitud_id: 'SOL-DEMO-1', jugador_id: 'J-TEST-02', nombre_jugador: 'Tomás Pérez (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', equipo_destino: 'Clovers', mensaje: 'Disponible para torneo de verano', estado: 'PENDIENTE', fecha: '2026-12-21' }
+      ],
+      est_historicas: [
+        { registro_id: 'E-1', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-12', equipo: 'Clovers', rival: 'Frisbulls', fase_temporada: 'Grupos', goles: 2, asistencias: 3, defensas: 1, callahans: 0 },
+        { registro_id: 'E-2', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-13', equipo: 'Clovers', rival: 'Fristyle', fase_temporada: 'Semifinales', goles: 1, asistencias: 4, defensas: 2, callahans: 0 },
+        { registro_id: 'E-3', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-14', equipo: 'Clovers', rival: 'Gravedad Zero', fase_temporada: 'Final', goles: 3, asistencias: 2, defensas: 2, callahans: 1 }
+      ]
+    };
+
     let db = { perfiles: [], membresias: [], solicitudes: [], est_historicas: [] };
+    let usingDemo = false;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
 
     function switchTab(tab) {
       const isHist = tab === 'historial';
@@ -115,16 +161,42 @@
         : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
     }
 
+    function loadDemoData(notify = false) {
+      db = JSON.parse(JSON.stringify(DEMO_DB));
+      usingDemo = true;
+      document.getElementById('demoBadge').classList.remove('hidden');
+      populateFilters();
+      renderDashboard();
+      renderRequests();
+      if (notify) showToast('Datos de prueba cargados (Camila Soto / Copa Santiago 2026).');
+    }
+
     async function loadData() {
-      if (!API_URL || API_URL.startsWith('PEGA_')) return;
-      const res = await fetch(`${API_URL}?_t=${Date.now()}`);
-      const json = await res.json();
-      if (json.ok && json.data) {
-        db = json.data;
-        populateFilters();
-        renderDashboard();
-        renderRequests();
-      }
+      try {
+        const res = await fetch(`${API_URL}?_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          const hasProfiles = Array.isArray(json.data.perfiles) && json.data.perfiles.length > 0;
+          const hasStats = Array.isArray(json.data.est_historicas) && json.data.est_historicas.length > 0;
+          if (!hasProfiles && !hasStats) {
+            loadDemoData(false);
+            return;
+          }
+          db = {
+            perfiles: json.data.perfiles || [],
+            membresias: json.data.membresias || [],
+            solicitudes: json.data.solicitudes || [],
+            est_historicas: json.data.est_historicas || []
+          };
+          usingDemo = false;
+          document.getElementById('demoBadge').classList.add('hidden');
+          populateFilters();
+          renderDashboard();
+          renderRequests();
+          return;
+        }
+      } catch (e) {}
+      loadDemoData(false);
     }
 
     function populateFilters() {
@@ -132,9 +204,13 @@
       const tSel = document.getElementById('selTournament');
       const fSel = document.getElementById('selPhase');
 
+      const prevPlayer = pSel.value;
       pSel.innerHTML = db.perfiles.map(p =>
         `<option value="${p.jugador_id}">${p.nombre_completo}</option>`
-      ).join('') || '<option value="">Sin jugadores aún</option>';
+      ).join('') || '<option value="">Sin jugadores</option>';
+      if (prevPlayer && db.perfiles.some(p => String(p.jugador_id) === String(prevPlayer))) {
+        pSel.value = prevPlayer;
+      }
 
       const torneos = Array.from(new Set(db.est_historicas.map(r => r.nombre_torneo).filter(Boolean)));
       tSel.innerHTML = '<option value="ALL">Todos los torneos</option>' +
@@ -143,6 +219,49 @@
       const fases = Array.from(new Set(db.est_historicas.map(r => r.fase_temporada).filter(Boolean)));
       fSel.innerHTML = '<option value="ALL">Todas las fases</option>' +
         fases.map(f => `<option value="${f}">${f}</option>`).join('');
+    }
+
+    function renderEvolutionChart(rows) {
+      const box = document.getElementById('evolutionChartBox');
+      const bench = document.getElementById('avgBenchmarkLabel');
+      if (!rows.length) {
+        bench.textContent = '';
+        box.innerHTML = '<p class="text-xs text-navy/60">Sin partidos para graficar.</p>';
+        return;
+      }
+
+      const totals = rows.map(r => (Number(r.goles) || 0) + (Number(r.asistencias) || 0));
+      const avg = totals.reduce((a, b) => a + b, 0) / totals.length;
+      const maxVal = Math.max(1, ...totals, Math.ceil(avg));
+      bench.textContent = `Promedio G+A: ${avg.toFixed(1)} por partido`;
+
+      const width = 640;
+      const height = 165;
+      const padX = 36;
+      const padY = 22;
+      const plotW = width - padX * 2;
+      const plotH = height - padY * 2;
+
+      const pts = totals.map((val, idx) => {
+        const x = rows.length === 1 ? width / 2 : padX + (idx / (rows.length - 1)) * plotW;
+        const y = padY + plotH - (val / maxVal) * plotH;
+        return { x, y, val, label: rows[idx].fase_temporada || rows[idx].rival || `P${idx + 1}` };
+      });
+
+      const avgY = padY + plotH - (avg / maxVal) * plotH;
+      const polyline = pts.map(p => `${p.x},${p.y}`).join(' ');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-40">
+          <line x1="${padX}" y1="${avgY}" x2="${width - padX}" y2="${avgY}" stroke="#679CBC" stroke-width="2" stroke-dasharray="5,5" />
+          <polyline fill="none" stroke="#C11720" stroke-width="3" points="${polyline}" />
+          ${pts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="5" fill="#0C324A" />
+            <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0C324A">${p.val}</text>
+            <text x="${p.x}" y="${height - 4}" text-anchor="middle" font-size="10" fill="#0C324A">${p.label}</text>
+          `).join('')}
+        </svg>
+      `;
     }
 
     function renderDashboard() {
@@ -169,6 +288,8 @@
         <div class="bg-white/95 rounded-2xl p-3 border border-steel/40"><div class="text-[10px] font-bold text-navy/60 uppercase">Callahans</div><div class="text-xl font-extrabold text-navy">${c}</div><div class="text-[10px] text-navy/70">${rows.length} partidos</div></div>
       `;
 
+      renderEvolutionChart(rows);
+
       document.getElementById('statsBody').innerHTML = rows.length ? rows.map(r => `
         <tr>
           <td class="py-1.5 px-2 whitespace-nowrap">${r.fecha_partido || '—'}</td>
@@ -184,31 +305,73 @@
 
     function renderRequests() {
       const box = document.getElementById('requestsList');
-      box.innerHTML = db.solicitudes.length ? db.solicitudes.map(s => `
-        <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 flex items-center justify-between gap-2">
-          <div>
-            <span class="font-bold">${s.nombre_jugador}</span> → <strong>${s.equipo_destino}</strong> (${s.nombre_torneo})
+      box.innerHTML = db.solicitudes.length ? db.solicitudes.map(s => {
+        const isPending = String(s.estado || '').toUpperCase() === 'PENDIENTE';
+        return `
+          <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold">${s.nombre_jugador}</span> → <strong>${s.equipo_destino}</strong> (${s.nombre_torneo})
+              ${s.mensaje ? `<div class="text-[11px] text-navy/70">${s.mensaje}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-steel/30">${s.estado}</span>
+              ${isPending ? `
+                <button type="button" onclick="reviewRequest('${s.solicitud_id}', 'APROBADA')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px]">Aprobar</button>
+                <button type="button" onclick="reviewRequest('${s.solicitud_id}', 'RECHAZADA')" class="px-2.5 py-1 rounded-lg bg-crimson text-cream font-bold text-[10px]">Rechazar</button>
+              ` : ''}
+            </div>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-steel/30">${s.estado}</span>
-        </div>
-      `).join('') : '<p class="text-navy/60">No hay solicitudes aún.</p>';
+        `;
+      }).join('') : '<p class="text-navy/60">No hay solicitudes aún.</p>';
+    }
+
+    async function reviewRequest(solicitudId, estado) {
+      const reviewer = (document.getElementById('reviewerName').value || 'Capitán').trim();
+      const target = db.solicitudes.find(s => String(s.solicitud_id) === String(solicitudId));
+      if (target) {
+        target.estado = estado;
+        target.revisado_por = reviewer;
+      }
+      renderRequests();
+
+      if (!usingDemo) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'updateRequestStatus', solicitud_id: solicitudId, estado, revisado_por: reviewer })
+          });
+        } catch (e) {}
+      }
+      showToast(`Solicitud ${estado.toLowerCase()}.`);
     }
 
     async function submitRequest(e) {
       e.preventDefault();
-      if (!API_URL || API_URL.startsWith('PEGA_')) { alert('Configura primero API_URL'); return; }
-      const payload = {
-        action: 'addRequest',
-        data: {
-          nombre_jugador: document.getElementById('reqPlayerName').value.trim(),
-          nombre_torneo: document.getElementById('reqTournament').value.trim(),
-          equipo_destino: document.getElementById('reqTeam').value.trim(),
-          mensaje: document.getElementById('reqMsg').value.trim()
-        }
+      const data = {
+        solicitud_id: 'SOL-' + Date.now().toString(36).toUpperCase(),
+        nombre_jugador: document.getElementById('reqPlayerName').value.trim(),
+        nombre_torneo: document.getElementById('reqTournament').value.trim(),
+        equipo_destino: document.getElementById('reqTeam').value.trim(),
+        mensaje: document.getElementById('reqMsg').value.trim(),
+        estado: 'PENDIENTE',
+        fecha: new Date().toISOString().slice(0, 10)
       };
-      await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+
+      db.solicitudes.unshift(data);
+      renderRequests();
       e.target.reset();
-      loadData();
+
+      if (!usingDemo) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'addRequest', data })
+          });
+        } catch (err) {}
+      }
+      showToast('Solicitud enviada.');
     }
 
     loadData();
