@@ -258,19 +258,35 @@
       const tSel = document.getElementById('selTournament');
       const fSel = document.getElementById('selPhase');
 
+      let perfiles = Array.isArray(db.perfiles) ? db.perfiles.filter(p => p && (p.jugador_id || p.nombre_completo)) : [];
+
+      // Respaldo: si PERFILES está vacío pero hay filas en EST_HISTORICAS, arma la lista desde ahí
+      if (!perfiles.length && Array.isArray(db.est_historicas) && db.est_historicas.length) {
+        const seen = new Map();
+        db.est_historicas.forEach(r => {
+          const id = String(r.jugador_id || '').trim();
+          const nm = String(r.nombre_jugador || id).trim();
+          if (id && !seen.has(id)) {
+            seen.set(id, { jugador_id: id, nombre_completo: nm });
+          }
+        });
+        perfiles = Array.from(seen.values());
+      }
+
       const prevPlayer = pSel.value;
-      pSel.innerHTML = db.perfiles.map(p =>
-        `<option value="${p.jugador_id}">${p.nombre_completo}</option>`
+      pSel.innerHTML = perfiles.map(p =>
+        `<option value="${String(p.jugador_id || '').trim()}">${String(p.nombre_completo || p.jugador_id || 'Sin nombre').trim()}</option>`
       ).join('') || '<option value="">Sin jugadores</option>';
-      if (prevPlayer && db.perfiles.some(p => String(p.jugador_id) === String(prevPlayer))) {
+
+      if (prevPlayer && perfiles.some(p => String(p.jugador_id).trim() === String(prevPlayer).trim())) {
         pSel.value = prevPlayer;
       }
 
-      const torneos = Array.from(new Set(db.est_historicas.map(r => r.nombre_torneo).filter(Boolean)));
+      const torneos = Array.from(new Set((db.est_historicas || []).map(r => r.nombre_torneo).filter(Boolean)));
       tSel.innerHTML = '<option value="ALL">Todos los torneos</option>' +
         torneos.map(t => `<option value="${t}">${t}</option>`).join('');
 
-      const fases = Array.from(new Set(db.est_historicas.map(r => r.fase_temporada).filter(Boolean)));
+      const fases = Array.from(new Set((db.est_historicas || []).map(r => r.fase_temporada).filter(Boolean)));
       fSel.innerHTML = '<option value="ALL">Todas las fases</option>' +
         fases.map(f => `<option value="${f}">${f}</option>`).join('');
     }
