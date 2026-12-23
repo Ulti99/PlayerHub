@@ -36,6 +36,9 @@
         <button type="button" onclick="loadData(true)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cream/15 text-cream hover:bg-cream/25">
           <i class="fa-solid fa-rotate mr-1"></i> Sync
         </button>
+        <button type="button" id="btnPinAuth" onclick="openPinModal('player')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-navy hover:bg-amber-300">
+          <i class="fa-solid fa-lock mr-1"></i> PIN Jugador
+        </button>
       </div>
     </div>
   </header>
@@ -46,13 +49,13 @@
 
     <!-- VISTA 1: MI HISTORIAL ANALÍTICO -->
     <section id="view-historial" class="space-y-4">
-      <!-- FICHA RESUMEN + INSIGNIAS -->
+      <!-- FICHA RESUMEN + INSIGNIAS + COMPARTIR STORY -->
       <div id="playerHeaderCard" class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm flex flex-wrap items-center justify-between gap-3"></div>
 
       <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-[11px] font-bold uppercase text-navy/70 mb-1">Jugador</label>
-          <select id="selPlayer" onchange="renderDashboard()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-bold"></select>
+          <select id="selPlayer" onchange="onPlayerChange()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs font-bold"></select>
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-navy/70 mb-1">Torneo</label>
@@ -130,7 +133,12 @@
             <h3 class="text-sm font-extrabold"><i class="fa-solid fa-clipboard-check text-navy mr-1"></i> Panel de Aprobación (Capitán / Admin)</h3>
             <p class="text-[11px] text-navy/65">Al aprobar una solicitud se crea automáticamente la membresía en <strong>MEMBRESIAS</strong>.</p>
           </div>
-          <input id="reviewerName" value="Capitán Clovers" class="rounded-lg border border-steel/40 bg-cream/40 px-2.5 py-1 text-xs font-bold" />
+          <div class="flex items-center gap-2">
+            <input id="reviewerName" value="Capitán Clovers" class="rounded-lg border border-steel/40 bg-cream/40 px-2.5 py-1 text-xs font-bold" />
+            <button type="button" id="btnCaptainToggle" onclick="openPinModal('captain')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-navy hover:bg-amber-300">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Modo Capitán
+            </button>
+          </div>
         </div>
         <div id="requestsList" class="space-y-2 text-xs"></div>
       </div>
@@ -138,13 +146,51 @@
 
   </main>
 
+  <!-- MODAL TARJETA INSTAGRAM STORY -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl border border-steel/40">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-navy"><i class="fa-brands fa-instagram text-crimson mr-1"></i> Tarjeta para Instagram Stories</h3>
+        <button type="button" onclick="closeStoryModal()" class="text-navy/60 hover:text-crimson text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="flex justify-center bg-cream/60 rounded-xl p-2 border border-steel/30">
+        <canvas id="storyCanvas" width="1080" height="1920" class="w-full max-h-[60vh] object-contain rounded-lg shadow"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" onclick="downloadStoryCard()" class="bg-navy hover:bg-navy/90 text-cream font-bold py-2.5 px-3 rounded-xl">
+          <i class="fa-solid fa-download mr-1"></i> Descargar PNG
+        </button>
+        <button type="button" onclick="shareStoryCard()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold py-2.5 px-3 rounded-xl">
+          <i class="fa-solid fa-share-nodes mr-1"></i> Compartir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ACCESO PIN -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl border border-steel/40 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 id="pinModalTitle" class="text-sm font-extrabold text-navy">Acceso con PIN</h3>
+        <button type="button" onclick="closePinModal()" class="text-navy/60 hover:text-crimson text-lg leading-none px-1">&times;</button>
+      </div>
+      <p id="pinModalDesc" class="text-navy/70">Ingresa el PIN del jugador seleccionado para desbloquear su sesión.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (ej. 1234)" onkeydown="if(event.key==='Enter') submitPinAuth()" class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 font-bold tracking-widest text-center" />
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="clearPinSession()" class="px-3 py-2 rounded-xl bg-cream text-navy font-bold">Salir</button>
+        <button type="button" onclick="submitPinAuth()" class="flex-1 bg-navy hover:bg-navy/90 text-cream font-bold py-2 rounded-xl">Desbloquear</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
+    const CAPTAIN_PIN = '2027';
 
     const DEMO_DB = {
       perfiles: [
-        { jugador_id: 'J-TEST-01', nombre_completo: 'Camila Soto (Demo)', alias: 'Cami', posicion: 'Handler', club_actual: 'Clovers' },
-        { jugador_id: 'J-TEST-02', nombre_completo: 'Tomás Pérez (Demo)', alias: 'Tomi', posicion: 'Cutter', club_actual: 'Gravedad Zero' }
+        { jugador_id: 'J-TEST-01', nombre_completo: 'Camila Soto (Demo)', alias: 'Cami', posicion: 'Handler', club_actual: 'Clovers', pin_acceso: '' },
+        { jugador_id: 'J-TEST-02', nombre_completo: 'Tomás Pérez (Demo)', alias: 'Tomi', posicion: 'Cutter', club_actual: 'Gravedad Zero', pin_acceso: '' }
       ],
       membresias: [
         { membresia_id: 'M-01', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', club: 'Clovers', equipo_torneo: 'Clovers', id_torneo: 'TOR-DEMO-2026', rol: 'Jugador', estado: 'ACTIVO', fecha_inicio: '2026-12-01', fecha_fin: '' }
@@ -161,6 +207,10 @@
 
     let db = { perfiles: [], membresias: [], solicitudes: [], est_historicas: [] };
     let usingDemo = false;
+    let pinMode = 'player';
+    let lastStoryFileName = 'ultileague-story.png';
+    let unlockedPlayers = JSON.parse(sessionStorage.getItem('ph_unlocked_players') || '[]');
+    let captainUnlocked = sessionStorage.getItem('ph_captain_unlocked') === '1';
 
     function normKeyRow(row) {
       const out = {};
@@ -186,635 +236,4 @@
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream'
         : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
       document.getElementById('tab-inscripcion').className = !isHist
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
-    }
-
-    function loadDemoData(notify = false) {
-      db = JSON.parse(JSON.stringify(DEMO_DB));
-      usingDemo = true;
-      document.getElementById('demoBadge').classList.remove('hidden');
-      populateFilters();
-      renderDashboard();
-      renderRequests();
-      if (notify) showToast('Datos de prueba cargados (Camila Soto / Copa Santiago 2026).');
-    }
-
-    async function saveDemoToSheet() {
-      const btn = document.getElementById('btnSaveDemoSheet');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Guardando...';
-      }
-
-      const demoPayload = {
-        action: 'seedDemo',
-        data: {
-          perfiles: DEMO_DB.perfiles.map(p => ({
-            ...p,
-            email: p.email || '',
-            numero_preferido: p.numero_preferido || '',
-            fecha_nacimiento: p.fecha_nacimiento || '',
-            pin_acceso: '',
-            activo: 'SI',
-            creado_en: new Date().toISOString().slice(0, 10)
-          })),
-          membresias: DEMO_DB.membresias,
-          solicitudes: DEMO_DB.solicitudes,
-          est_historicas: DEMO_DB.est_historicas
-        }
-      };
-
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(demoPayload)
-        });
-        const rawText = await res.text();
-        let json;
-        try {
-          json = JSON.parse(rawText);
-        } catch (_) {
-          showToast('Apps Script no devolvió JSON (revisa permisos / implementación).');
-          return;
-        }
-
-        if (json.ok) {
-          const total = Object.values(json.added || {}).reduce((a, b) => a + b, 0);
-          showToast(total
-            ? `Demo guardada en Sheet (${total} filas nuevas).`
-            : 'Los datos demo ya estaban guardados en el Sheet.');
-          await loadData(false);
-        } else {
-          showToast(json.error || 'No se pudo guardar la demo en el Sheet.');
-        }
-      } catch (e) {
-        showToast(`Error de red: ${e.message || e}`);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Guardar Demo en Sheet';
-        }
-      }
-    }
-
-    async function loadData(notify = false) {
-      try {
-        const res = await fetch(`${API_URL}?_t=${Date.now()}`);
-        const rawText = await res.text();
-        const json = JSON.parse(rawText);
-        if (!json || !json.ok || !json.data) {
-          throw new Error(json?.error || 'Respuesta inválida de Apps Script');
-        }
-
-        const raw = json.data;
-        db = {
-          perfiles: (raw.perfiles || []).map(normKeyRow),
-          membresias: (raw.membresias || []).map(normKeyRow),
-          solicitudes: (raw.solicitudes || []).map(normKeyRow),
-          est_historicas: (raw.est_historicas || []).map(normKeyRow)
-        };
-
-        const hasData = db.perfiles.length > 0 || db.est_historicas.length > 0;
-        if (!hasData) {
-          loadDemoData(false);
-          return;
-        }
-
-        usingDemo = false;
-        document.getElementById('demoBadge')?.classList.add('hidden');
-        populateFilters();
-        renderDashboard();
-        renderRequests();
-        if (notify) showToast(`Sincronizado: ${db.perfiles.length} perfil(es), ${db.est_historicas.length} partido(s).`);
-      } catch (err) {
-        console.error('loadData error:', err);
-        showToast(`Error leyendo Sheet: ${err.message || err}`);
-        if (!db.perfiles.length && !db.est_historicas.length) {
-          loadDemoData(false);
-        }
-      }
-    }
-
-    function populateFilters() {
-      const pSel = document.getElementById('selPlayer');
-      const tSel = document.getElementById('selTournament');
-      const fSel = document.getElementById('selPhase');
-      if (!pSel || !tSel || !fSel) return;
-
-      let perfiles = db.perfiles.filter(p => p.jugador_id || p.nombre_completo);
-      if (!perfiles.length && db.est_historicas.length) {
-        const map = new Map();
-        db.est_historicas.forEach(r => {
-          const id = String(r.jugador_id || r.nombre_jugador || '').trim();
-          const name = String(r.nombre_jugador || id).trim();
-          if (id && !map.has(id)) map.set(id, { jugador_id: id, nombre_completo: name });
-        });
-        perfiles = Array.from(map.values());
-      }
-
-      const prevPlayer = String(pSel.value || '').trim();
-      pSel.innerHTML = perfiles.map(p => {
-        const id = String(p.jugador_id || p.nombre_completo || '').trim();
-        const name = String(p.nombre_completo || id).trim();
-        return `<option value="${id}">${name}</option>`;
-      }).join('') || '<option value="">Sin jugadores</option>';
-
-      if (prevPlayer && perfiles.some(p => String(p.jugador_id || '').trim() === prevPlayer)) {
-        pSel.value = prevPlayer;
-      }
-
-      const torneos = Array.from(new Set(db.est_historicas.map(r => String(r.nombre_torneo || '').trim()).filter(Boolean)));
-      tSel.innerHTML = '<option value="ALL">Todos los torneos</option>' +
-        torneos.map(t => `<option value="${t}">${t}</option>`).join('');
-
-      const fases = Array.from(new Set(db.est_historicas.map(r => String(r.fase_temporada || '').trim()).filter(Boolean)));
-      fSel.innerHTML = '<option value="ALL">Todas las fases</option>' +
-        fases.map(f => `<option value="${f}">${f}</option>`).join('');
-    }
-
-    function renderEvolutionChart(rows) {
-      const box = document.getElementById('evolutionChartBox');
-      const bench = document.getElementById('avgBenchmarkLabel');
-      if (!rows.length) {
-        bench.textContent = '';
-        box.innerHTML = '<p class="text-xs text-navy/60">Sin partidos para graficar.</p>';
-        return;
-      }
-
-      const totals = rows.map(r => (Number(r.goles) || 0) + (Number(r.asistencias) || 0));
-      const avg = totals.reduce((a, b) => a + b, 0) / totals.length;
-      const maxVal = Math.max(1, ...totals, Math.ceil(avg));
-      bench.textContent = `Promedio G+A: ${avg.toFixed(1)} por partido`;
-
-      const width = 640;
-      const height = 165;
-      const padX = 36;
-      const padY = 22;
-      const plotW = width - padX * 2;
-      const plotH = height - padY * 2;
-
-      const pts = totals.map((val, idx) => {
-        const x = rows.length === 1 ? width / 2 : padX + (idx / (rows.length - 1)) * plotW;
-        const y = padY + plotH - (val / maxVal) * plotH;
-        return { x, y, val, label: rows[idx].fase_temporada || rows[idx].rival || `P${idx + 1}` };
-      });
-
-      const avgY = padY + plotH - (avg / maxVal) * plotH;
-      const polyline = pts.map(p => `${p.x},${p.y}`).join(' ');
-
-      box.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-full h-40">
-          <line x1="${padX}" y1="${avgY}" x2="${width - padX}" y2="${avgY}" stroke="#679CBC" stroke-width="2" stroke-dasharray="5,5" />
-          <polyline fill="none" stroke="#C11720" stroke-width="3" points="${polyline}" />
-          ${pts.map(p => `
-            <circle cx="${p.x}" cy="${p.y}" r="5" fill="#0C324A" />
-            <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0C324A">${p.val}</text>
-            <text x="${p.x}" y="${height - 4}" text-anchor="middle" font-size="10" fill="#0C324A">${p.label}</text>
-          `).join('')}
-        </svg>
-      `;
-    }
-
-    function renderPlayerHeaderAndTrajectory(pid, allPlayerRows) {
-      const perfil = db.perfiles.find(p => String(p.jugador_id || '').trim() === pid) || {};
-      const mems = db.membresias.filter(m => String(m.jugador_id || '').trim() === pid);
-
-      const totG = allPlayerRows.reduce((s, r) => s + (Number(r.goles) || 0), 0);
-      const totA = allPlayerRows.reduce((s, r) => s + (Number(r.asistencias) || 0), 0);
-      const totD = allPlayerRows.reduce((s, r) => s + (Number(r.defensas) || 0), 0);
-      const totCal = allPlayerRows.reduce((s, r) => s + (Number(r.callahans) || 0), 0);
-
-      const badges = [];
-      if (allPlayerRows.length >= 3) badges.push('Veterano de Cancha');
-      if (totG + totA >= 10) badges.push('10+ Contribuciones');
-      if (totD >= 5) badges.push('Muralla Defensiva');
-      if (totCal >= 1) badges.push('Callahan Club');
-
-      document.getElementById('playerHeaderCard').innerHTML = `
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base font-extrabold">${perfil.nombre_completo || pid || 'Jugador'}</h1>
-            ${perfil.posicion ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy text-cream">${perfil.posicion}</span>` : ''}
-            ${perfil.club_actual ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-steel/25 text-navy">${perfil.club_actual}</span>` : ''}
-          </div>
-          <p class="text-[11px] text-navy/65 mt-0.5">ID: ${pid || '—'} · Carrera: ${allPlayerRows.length} partidos · ${mems.length} membresía(s)</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          ${badges.length
-            ? badges.map(b => `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cream border border-steel/40 text-navy"><i class="fa-solid fa-award text-crimson mr-1"></i>${b}</span>`).join('')
-            : '<span class="text-[11px] text-navy/55">Juega más partidos para desbloquear insignias</span>'}
-          <button type="button" onclick="openStoryModal()" class="ml-1 text-[11px] font-bold px-3 py-1.5 rounded-full bg-crimson hover:bg-crimson/90 text-cream shadow-sm">
-            <i class="fa-brands fa-instagram mr-1"></i> Compartir Story
-          </button>
-        </div>
-      `;
-
-      document.getElementById('careerCountLabel').textContent = `${mems.length} registro(s)`;
-      document.getElementById('trajectoryList').innerHTML = mems.length ? mems.map(m => {
-        const status = String(m.estado || 'ACTIVO').toUpperCase();
-        const badgeCls = status === 'ACTIVO'
-          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-          : 'bg-cream text-navy border-steel/40';
-        const period = [String(m.fecha_inicio || '').slice(0, 10), String(m.fecha_fin || '').slice(0, 10)].filter(Boolean).join(' → ') || 'Temporada actual';
-        return `
-          <div class="p-3 rounded-xl bg-cream/55 border border-steel/35 flex items-start justify-between gap-2">
-            <div>
-              <div class="font-extrabold text-navy">${m.club || m.equipo_torneo || 'Club'}</div>
-              <div class="text-[11px] text-navy/75">${m.rol || 'Jugador'} · ${m.id_torneo || 'General'}</div>
-              <div class="text-[10px] text-navy/60 mt-0.5">${period}</div>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${status}</span>
-          </div>
-        `;
-      }).join('') : '<p class="text-navy/60 col-span-2">Sin membresías registradas aún. Al aprobar una solicitud se sumará aquí.</p>';
-    }
-
-    function kpiCard(label, value, avgCurrent, avgCareer, accentCls, isFiltered) {
-      let deltaHtml = '<span class="text-navy/55">Base histórica</span>';
-      if (isFiltered && avgCareer > 0) {
-        const diff = avgCurrent - avgCareer;
-        const sign = diff >= 0 ? '+' : '';
-        const cls = diff >= 0 ? 'text-emerald-700' : 'text-crimson';
-        deltaHtml = `<span class="${cls} font-bold">${sign}${diff.toFixed(1)} vs prom.</span>`;
-      }
-      return `
-        <div class="bg-white/95 rounded-2xl p-3 border border-steel/40">
-          <div class="text-[10px] font-bold text-navy/60 uppercase">${label}</div>
-          <div class="text-xl font-extrabold ${accentCls}">${value}</div>
-          <div class="text-[10px] text-navy/70">Prom: ${avgCurrent.toFixed(1)}/pj · ${deltaHtml}</div>
-        </div>
-      `;
-    }
-
-    function renderDashboard() {
-      const pid = String(document.getElementById('selPlayer').value || '').trim();
-      const t = document.getElementById('selTournament').value;
-      const f = document.getElementById('selPhase').value;
-      const isFiltered = t !== 'ALL' || f !== 'ALL';
-
-      const allPlayerRows = db.est_historicas.filter(r => String(r.jugador_id || '').trim() === pid);
-      const rows = allPlayerRows.filter(r =>
-        (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) &&
-        (f === 'ALL' || String(r.fase_temporada || '').trim() === f)
-      );
-
-      renderPlayerHeaderAndTrajectory(pid, allPlayerRows);
-
-      const sumField = (arr, key) => arr.reduce((s, r) => s + (Number(r[key]) || 0), 0);
-      const avgOf = (arr, key) => arr.length ? sumField(arr, key) / arr.length : 0;
-
-      const g = sumField(rows, 'goles');
-      const a = sumField(rows, 'asistencias');
-      const d = sumField(rows, 'defensas');
-      const c = sumField(rows, 'callahans');
-
-      document.getElementById('kpiGrid').innerHTML = [
-        kpiCard('Goles', g, avgOf(rows, 'goles'), avgOf(allPlayerRows, 'goles'), 'text-crimson', isFiltered),
-        kpiCard('Asistencias', a, avgOf(rows, 'asistencias'), avgOf(allPlayerRows, 'asistencias'), 'text-navy', isFiltered),
-        kpiCard('Defensas', d, avgOf(rows, 'defensas'), avgOf(allPlayerRows, 'defensas'), 'text-steel', isFiltered),
-        kpiCard('Callahans', c, avgOf(rows, 'callahans'), avgOf(allPlayerRows, 'callahans'), 'text-navy', isFiltered)
-      ].join('');
-
-      renderEvolutionChart(rows);
-
-      document.getElementById('statsBody').innerHTML = rows.length ? rows.map(r => `
-        <tr>
-          <td class="py-1.5 px-2 whitespace-nowrap">${String(r.fecha_partido || '—').slice(0, 10)}</td>
-          <td class="py-1.5 px-2 font-bold">${r.nombre_torneo || '—'}</td>
-          <td class="py-1.5 px-2">${r.rival || '—'}</td>
-          <td class="py-1.5 px-1.5 text-center font-bold text-crimson">${r.goles || 0}</td>
-          <td class="py-1.5 px-1.5 text-center">${r.asistencias || 0}</td>
-          <td class="py-1.5 px-1.5 text-center">${r.defensas || 0}</td>
-          <td class="py-1.5 px-1.5 text-center">${r.callahans || 0}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="7" class="py-3 text-center text-navy/60">Sin registros para este filtro.</td></tr>';
-    }
-
-    function renderRequests() {
-      const box = document.getElementById('requestsList');
-      box.innerHTML = db.solicitudes.length ? db.solicitudes.map(s => {
-        const isPending = String(s.estado || '').toUpperCase() === 'PENDIENTE';
-        return `
-          <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-bold">${s.nombre_jugador}</span> → <strong>${s.equipo_destino}</strong> (${s.nombre_torneo})
-              ${s.mensaje ? `<div class="text-[11px] text-navy/70">${s.mensaje}</div>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-steel/30">${s.estado}</span>
-              ${isPending ? `
-                <button type="button" onclick="reviewRequest('${s.solicitud_id}', 'APROBADA')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px]">Aprobar</button>
-                <button type="button" onclick="reviewRequest('${s.solicitud_id}', 'RECHAZADA')" class="px-2.5 py-1 rounded-lg bg-crimson text-cream font-bold text-[10px]">Rechazar</button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('') : '<p class="text-navy/60">No hay solicitudes aún.</p>';
-    }
-
-    async function reviewRequest(solicitudId, estado) {
-      const reviewer = (document.getElementById('reviewerName').value || 'Capitán').trim();
-      const target = db.solicitudes.find(s => String(s.solicitud_id) === String(solicitudId));
-      if (target) {
-        target.estado = estado;
-        target.revisado_por = reviewer;
-      }
-      renderRequests();
-
-      if (!usingDemo) {
-        try {
-          const res = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'updateRequestStatus', solicitud_id: solicitudId, estado, revisado_por: reviewer })
-          });
-          const json = await res.json();
-          if (json.ok && estado === 'APROBADA') {
-            await loadData(false);
-            showToast(json.membership?.created
-              ? 'Solicitud aprobada y membresía creada en el Sheet.'
-              : 'Solicitud aprobada.');
-            return;
-          }
-        } catch (e) {}
-      }
-      showToast(`Solicitud ${estado.toLowerCase()}.`);
-    }
-
-    async function submitRequest(e) {
-      e.preventDefault();
-      const currentPid = String(document.getElementById('selPlayer')?.value || '').trim();
-      const data = {
-        solicitud_id: 'SOL-' + Date.now().toString(36).toUpperCase(),
-        jugador_id: currentPid,
-        nombre_jugador: document.getElementById('reqPlayerName').value.trim(),
-        nombre_torneo: document.getElementById('reqTournament').value.trim(),
-        equipo_destino: document.getElementById('reqTeam').value.trim(),
-        mensaje: document.getElementById('reqMsg').value.trim(),
-        estado: 'PENDIENTE',
-        fecha: new Date().toISOString().slice(0, 10)
-      };
-
-      db.solicitudes.unshift(data);
-      renderRequests();
-      e.target.reset();
-
-      if (!usingDemo) {
-        try {
-          await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'addRequest', data })
-          });
-        } catch (err) {}
-      }
-      showToast('Solicitud enviada.');
-    }
-let lastStoryFileName = 'ultileague-story.png';
-
-    function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function openStoryModal() {
-      const pid = String(document.getElementById('selPlayer').value || '').trim();
-      if (!pid) {
-        showToast('Selecciona un jugador primero.');
-        return;
-      }
-      drawStoryCard(pid);
-      document.getElementById('storyModal').classList.remove('hidden');
-    }
-
-    function closeStoryModal() {
-      document.getElementById('storyModal').classList.add('hidden');
-    }
-
-    function drawStoryCard(pid) {
-      const canvas = document.getElementById('storyCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-
-      const t = document.getElementById('selTournament').value;
-      const f = document.getElementById('selPhase').value;
-      const perfil = db.perfiles.find(p => String(p.jugador_id || '').trim() === pid) || {};
-      const allPlayerRows = db.est_historicas.filter(r => String(r.jugador_id || '').trim() === pid);
-      const rows = allPlayerRows.filter(r =>
-        (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) &&
-        (f === 'ALL' || String(r.fase_temporada || '').trim() === f)
-      );
-
-      const sumField = (arr, key) => arr.reduce((s, r) => s + (Number(r[key]) || 0), 0);
-      const g = sumField(rows, 'goles');
-      const a = sumField(rows, 'asistencias');
-      const d = sumField(rows, 'defensas');
-      const cal = sumField(rows, 'callahans');
-      const pj = rows.length || 0;
-      const avg = (v) => pj ? (v / pj).toFixed(1) : '0.0';
-
-      const totG = sumField(allPlayerRows, 'goles');
-      const totA = sumField(allPlayerRows, 'asistencias');
-      const totD = sumField(allPlayerRows, 'defensas');
-      const totCal = sumField(allPlayerRows, 'callahans');
-
-      const badges = [];
-      if (allPlayerRows.length >= 3) badges.push('Veterano de Cancha');
-      if (totG + totA >= 10) badges.push('10+ Contribuciones');
-      if (totD >= 5) badges.push('Muralla Defensiva');
-      if (totCal >= 1) badges.push('Callahan Club');
-
-      // Fondo Navy con acentos
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#0C324A');
-      grad.addColorStop(1, '#072030');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = '#C11720';
-      ctx.fillRect(0, 0, W, 22);
-
-      // Disco decorativo sutil
-      ctx.strokeStyle = 'rgba(103, 156, 188, 0.14)';
-      ctx.lineWidth = 26;
-      ctx.beginPath();
-      ctx.arc(W - 110, 260, 240, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Marca superior
-      ctx.fillStyle = '#C11720';
-      ctx.font = '800 54px system-ui, -apple-system, sans-serif';
-      ctx.fillText('ULTI', 90, 145);
-      const ultiW = ctx.measureText('ULTI').width;
-      ctx.fillStyle = '#FEF1D5';
-      ctx.fillText('LEAGUE', 90 + ultiW, 145);
-      ctx.fillStyle = '#679CBC';
-      ctx.font = '700 32px system-ui, -apple-system, sans-serif';
-      ctx.fillText('PLAYERHUB · STATS CARD', 90, 195);
-
-      // Tarjeta central Cream
-      roundRectPath(ctx, 76, 260, W - 152, 1360, 44);
-      ctx.fillStyle = '#FEF1D5';
-      ctx.fill();
-
-      // Nombre jugador
-      const playerName = String(perfil.nombre_completo || pid).replace(/\s*\(Demo\)\s*/i, '');
-      ctx.fillStyle = '#0C324A';
-      ctx.font = '900 72px system-ui, -apple-system, sans-serif';
-      ctx.fillText(playerName.slice(0, 20), 130, 395);
-
-      // Subtítulo club / posición
-      const meta = [perfil.posicion || 'Jugador', perfil.club_actual || 'Sin club'].join(' · ');
-      ctx.fillStyle = '#C11720';
-      ctx.font = '800 38px system-ui, -apple-system, sans-serif';
-      ctx.fillText(meta.toUpperCase(), 130, 455);
-
-      // Torneo filtrado
-      const scopeLabel = t === 'ALL' ? 'RESUMEN HISTÓRICO' : t.toUpperCase();
-      ctx.fillStyle = '#0C324A';
-      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`${scopeLabel} · ${pj} PARTIDO${pj === 1 ? '' : 'S'}`, 130, 520);
-
-      // Línea divisoria
-      ctx.strokeStyle = 'rgba(103, 156, 188, 0.5)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(130, 560);
-      ctx.lineTo(W - 130, 560);
-      ctx.stroke();
-
-      // Grid 2x2 KPIs
-      const kpis = [
-        { label: 'GOLES', value: String(g), sub: `${avg(g)} / partido`, color: '#C11720' },
-        { label: 'ASISTENCIAS', value: String(a), sub: `${avg(a)} / partido`, color: '#0C324A' },
-        { label: 'DEFENSAS', value: String(d), sub: `${avg(d)} / partido`, color: '#679CBC' },
-        { label: 'CALLAHANS', value: String(cal), sub: `${pj} PJ`, color: '#0C324A' }
-      ];
-
-      const cardW = 390;
-      const cardH = 300;
-      const gap = 40;
-      const startX = 130;
-      const startY = 620;
-
-      kpis.forEach((k, i) => {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        const x = startX + col * (cardW + gap);
-        const y = startY + row * (cardH + gap);
-
-        roundRectPath(ctx, x, y, cardW, cardH, 32);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(103, 156, 188, 0.45)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.fillStyle = '#0C324A';
-        ctx.font = '800 28px system-ui, -apple-system, sans-serif';
-        ctx.fillText(k.label, x + 36, y + 66);
-
-        ctx.fillStyle = k.color;
-        ctx.font = '900 120px system-ui, -apple-system, sans-serif';
-        ctx.fillText(k.value, x + 36, y + 200);
-
-        ctx.fillStyle = 'rgba(12, 50, 74, 0.72)';
-        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
-        ctx.fillText(k.sub, x + 36, y + 258);
-      });
-
-      // Insignias
-      ctx.fillStyle = '#0C324A';
-      ctx.font = '800 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText('INSIGNIAS DESTACADAS', 130, 1345);
-
-      const shownBadges = badges.length ? badges.slice(0, 3) : ['En progreso'];
-      let bx = 130;
-      let by = 1385;
-      shownBadges.forEach(b => {
-        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
-        const bw = ctx.measureText(b).width + 58;
-        if (bx + bw > W - 120) {
-          bx = 130;
-          by += 82;
-        }
-        roundRectPath(ctx, bx, by, bw, 62, 31);
-        ctx.fillStyle = '#0C324A';
-        ctx.fill();
-        ctx.fillStyle = '#FEF1D5';
-        ctx.fillText(b, bx + 29, by + 41);
-        bx += bw + 18;
-      });
-
-      // Pie de página
-      ctx.fillStyle = '#679CBC';
-      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText('ulti99.github.io/PlayerHub', 90, H - 140);
-      ctx.fillStyle = 'rgba(254, 241, 213, 0.75)';
-      ctx.font = '600 26px system-ui, -apple-system, sans-serif';
-      ctx.fillText('Generado desde tu historial oficial · Ultileague', 90, H - 90);
-
-      lastStoryFileName = `story-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-    }
-
-    function downloadStoryCard() {
-      const canvas = document.getElementById('storyCanvas');
-      const link = document.createElement('a');
-      link.download = lastStoryFileName;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('Tarjeta PNG descargada.');
-    }
-
-    async function shareStoryCard() {
-      const canvas = document.getElementById('storyCanvas');
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const file = new File([blob], lastStoryFileName, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              files: [file],
-              title: 'Mis stats en Ultileague Players',
-              text: 'Revisa mi tarjeta de rendimiento en Ultileague Players'
-            });
-            return;
-          } catch (_) {}
-        }
-        downloadStoryCard();
-      }, 'image/png');
-    }
-    loadData(false);
-  </script>
-
-<!-- MODAL TARJETA INSTAGRAM STORY -->
-  <div id="storyModal" class="fixed inset-0 z-50 hidden bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl border border-steel/40">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-navy"><i class="fa-brands fa-instagram text-crimson mr-1"></i> Tarjeta para Instagram Stories</h3>
-        <button type="button" onclick="closeStoryModal()" class="text-navy/60 hover:text-crimson text-lg leading-none px-1">&times;</button>
-      </div>
-      <div class="flex justify-center bg-cream/60 rounded-xl p-2 border border-steel/30">
-        <canvas id="storyCanvas" width="1080" height="1920" class="w-full max-h-[60vh] object-contain rounded-lg shadow"></canvas>
-      </div>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <button type="button" onclick="downloadStoryCard()" class="bg-navy hover:bg-navy/90 text-cream font-bold py-2.5 px-3 rounded-xl">
-          <i class="fa-solid fa-download mr-1"></i> Descargar PNG
-        </button>
-        <button type="button" onclick="shareStoryCard()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold py-2.5 px-3 rounded-xl">
-          <i class="fa-solid fa-share-nodes mr-1"></i> Compartir
-        </button>
-      </div>
-    </div>
-  </div>
-  
-</body>
-</html>
+        ? 'px-3 py-1.5 rounded-lg text
