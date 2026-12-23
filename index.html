@@ -51,7 +51,7 @@
     <section id="view-historial" class="space-y-4">
       <div id="playerHeaderCard" class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm flex flex-wrap items-center justify-between gap-3"></div>
 
-      <!-- PRÓXIMO TORNEO / RIVAL (RADAR USPLAT + ULTILEAGUE) -->
+      <!-- PRÓXIMO TORNEO / ÚLTIMO MARCADOR -->
       <div id="nextMatchCard" class="bg-navy text-cream rounded-2xl p-4 border-l-4 border-crimson shadow-sm flex flex-wrap items-center justify-between gap-3"></div>
 
       <div class="bg-white/95 rounded-2xl p-4 border border-steel/40 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -154,7 +154,7 @@
             Cargar ejemplo
           </button>
         </div>
-        <textarea id="bridgePayload" rows="4" placeholder='[{"registro_id":"E-4","jugador_id":"J-TEST-01","nombre_jugador":"Camila Soto (Demo)","id_torneo":"TOR-DEMO-2026","nombre_torneo":"Copa Santiago 2026","fecha_partido":"2026-12-23","equipo":"Clovers","rival":"Los Andes","fase_temporada":"Amistoso","goles":2,"asistencias":1,"defensas":1,"callahans":0}]' class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2.5 text-[11px] font-mono"></textarea>
+        <textarea id="bridgePayload" rows="4" placeholder='[{"registro_id":"E-4","jugador_id":"J-TEST-01","nombre_jugador":"Camila Soto (Demo)","id_torneo":"TOR-2026-01","nombre_torneo":"Copa Santiago 2026","fecha_partido":"2026-12-23","equipo":"Clovers","rival":"Los Andes","fase_temporada":"Amistoso","goles":2,"asistencias":1,"defensas":1,"callahans":0}]' class="w-full rounded-xl border border-steel/50 bg-cream/40 p-2.5 text-[11px] font-mono"></textarea>
         <div class="flex justify-end">
           <button type="button" id="btnSendBridge" onclick="sendBridgeBatch()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold px-4 py-2 rounded-xl text-xs">
             <i class="fa-solid fa-paper-plane mr-1"></i> Enviar Lote a EST_HISTORICAS
@@ -204,7 +204,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
-    const ULTILEAGUE_URL = 'https://renco99.github.io/Ultileague/Ultileague';
+    const ULTILEAGUE_URL = 'https://ulti99.github.io/Ultileague/Ultileague';
     const CAPTAIN_PIN = '2027';
 
     const DEMO_DB = {
@@ -213,19 +213,21 @@
         { jugador_id: 'J-TEST-02', nombre_completo: 'Tomás Pérez (Demo)', alias: 'Tomi', posicion: 'Cutter', club_actual: 'Gravedad Zero', pin_acceso: '' }
       ],
       membresias: [
-        { membresia_id: 'M-01', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', club: 'Clovers', equipo_torneo: 'Clovers', id_torneo: 'TOR-DEMO-2026', rol: 'Jugador', estado: 'ACTIVO', fecha_inicio: '2026-12-01', fecha_fin: '' }
+        { membresia_id: 'M-01', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', club: 'Clovers', equipo_torneo: 'Clovers', id_torneo: 'TOR-2026-01', rol: 'Jugador', estado: 'ACTIVO', fecha_inicio: '2026-12-01', fecha_fin: '' }
       ],
       solicitudes: [
-        { solicitud_id: 'SOL-DEMO-1', jugador_id: 'J-TEST-02', nombre_jugador: 'Tomás Pérez (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', equipo_destino: 'Clovers', mensaje: 'Disponible para torneo de verano', estado: 'PENDIENTE', fecha: '2026-12-21' }
+        { solicitud_id: 'SOL-DEMO-1', jugador_id: 'J-TEST-02', nombre_jugador: 'Tomás Pérez (Demo)', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Santiago 2026', equipo_destino: 'Clovers', mensaje: 'Disponible para torneo de verano', estado: 'PENDIENTE', fecha: '2026-12-21' }
       ],
       est_historicas: [
-        { registro_id: 'E-1', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-12', equipo: 'Clovers', rival: 'Frisbulls', fase_temporada: 'Grupos', goles: 2, asistencias: 3, defensas: 1, callahans: 0, sotg_equipo: 0, pts_jugados: 0 },
-        { registro_id: 'E-2', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-13', equipo: 'Clovers', rival: 'Fristyle', fase_temporada: 'Semifinales', goles: 1, asistencias: 4, defensas: 2, callahans: 0, sotg_equipo: 0, pts_jugados: 0 },
-        { registro_id: 'E-3', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-DEMO-2026', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-14', equipo: 'Clovers', rival: 'Gravedad Zero', fase_temporada: 'Final', goles: 3, asistencias: 2, defensas: 2, callahans: 1, sotg_equipo: 0, pts_jugados: 0 }
-      ]
+        { registro_id: 'E-1', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-12', equipo: 'Clovers', rival: 'Frisbulls', fase_temporada: 'Grupos', goles: 2, asistencias: 3, defensas: 1, callahans: 0, sotg_equipo: 0, pts_jugados: 0 },
+        { registro_id: 'E-2', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-13', equipo: 'Clovers', rival: 'Fristyle', fase_temporada: 'Semifinales', goles: 1, asistencias: 4, defensas: 2, callahans: 0, sotg_equipo: 0, pts_jugados: 0 },
+        { registro_id: 'E-3', jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Santiago 2026', fecha_partido: '2026-12-14', equipo: 'Clovers', rival: 'Gravedad Zero', fase_temporada: 'Final', goles: 3, asistencias: 2, defensas: 2, callahans: 1, sotg_equipo: 0, pts_jugados: 0 }
+      ],
+      partidos: [],
+      eventos: []
     };
 
-    let db = { perfiles: [], membresias: [], solicitudes: [], est_historicas: [] };
+    let db = { perfiles: [], membresias: [], solicitudes: [], est_historicas: [], partidos: [], eventos: [] };
     let usingDemo = false;
     let pinMode = 'player';
     let lastStoryFileName = 'ultileague-story.png';
@@ -234,9 +236,7 @@
 
     function normKeyRow(row) {
       const out = {};
-      Object.keys(row || {}).forEach(k => {
-        out[String(k).trim().toLowerCase()] = row[k];
-      });
+      Object.keys(row || {}).forEach(k => { out[String(k).trim().toLowerCase()] = row[k]; });
       return out;
     }
 
@@ -252,12 +252,8 @@
       const isHist = tab === 'historial';
       document.getElementById('view-historial').classList.toggle('hidden', !isHist);
       document.getElementById('view-inscripcion').classList.toggle('hidden', isHist);
-      document.getElementById('tab-historial').className = isHist
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
-      document.getElementById('tab-inscripcion').className = !isHist
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
+      document.getElementById('tab-historial').className = isHist ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
+      document.getElementById('tab-inscripcion').className = !isHist ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson text-cream' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-cream/80 hover:bg-cream/10';
     }
 
     function isPlayerUnlocked(pid) {
@@ -271,22 +267,13 @@
       const btn = document.getElementById('btnPinAuth');
       if (btn) {
         const unlocked = isPlayerUnlocked(pid);
-        btn.innerHTML = unlocked
-          ? `<i class="fa-solid fa-lock-open mr-1"></i> ${pid || 'Jugador'}`
-          : `<i class="fa-solid fa-lock mr-1"></i> PIN Jugador`;
-        btn.className = unlocked
-          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white hover:bg-emerald-600'
-          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-navy hover:bg-amber-300';
+        btn.innerHTML = unlocked ? `<i class="fa-solid fa-lock-open mr-1"></i> ${pid || 'Jugador'}` : `<i class="fa-solid fa-lock mr-1"></i> PIN Jugador`;
+        btn.className = unlocked ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white hover:bg-emerald-600' : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-navy hover:bg-amber-300';
       }
-
       const capBtn = document.getElementById('btnCaptainToggle');
       if (capBtn) {
-        capBtn.innerHTML = captainUnlocked
-          ? '<i class="fa-solid fa-shield-halved mr-1"></i> Capitán Activo'
-          : '<i class="fa-solid fa-shield-halved mr-1"></i> Modo Capitán';
-        capBtn.className = captainUnlocked
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-navy hover:bg-amber-300';
+        capBtn.innerHTML = captainUnlocked ? '<i class="fa-solid fa-shield-halved mr-1"></i> Capitán Activo' : '<i class="fa-solid fa-shield-halved mr-1"></i> Modo Capitán';
+        capBtn.className = captainUnlocked ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-navy hover:bg-amber-300';
       }
     }
 
@@ -301,9 +288,7 @@
       setTimeout(() => document.getElementById('pinInput').focus(), 50);
     }
 
-    function closePinModal() {
-      document.getElementById('pinModal').classList.add('hidden');
-    }
+    function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
 
     function clearPinSession() {
       unlockedPlayers = [];
@@ -331,10 +316,8 @@
         }
         return;
       }
-
       const pid = String(document.getElementById('selPlayer')?.value || '').trim();
       if (!pid) return;
-
       if (!usingDemo) {
         try {
           const res = await fetch(API_URL, {
@@ -343,16 +326,9 @@
             body: JSON.stringify({ action: 'verifyPlayerPin', jugador_id: pid, pin })
           });
           const json = await res.json();
-          if (!json.ok) {
-            showToast(json.error || 'PIN incorrecto.');
-            return;
-          }
-        } catch (e) {
-          showToast('No se pudo validar el PIN.');
-          return;
-        }
+          if (!json.ok) { showToast(json.error || 'PIN incorrecto.'); return; }
+        } catch (e) { showToast('No se pudo validar el PIN.'); return; }
       }
-
       if (!unlockedPlayers.includes(pid)) {
         unlockedPlayers.push(pid);
         sessionStorage.setItem('ph_unlocked_players', JSON.stringify(unlockedPlayers));
@@ -362,10 +338,7 @@
       showToast(`Jugador ${pid} desbloqueado.`);
     }
 
-    function onPlayerChange() {
-      updatePinUi();
-      renderDashboard();
-    }
+    function onPlayerChange() { updatePinUi(); renderDashboard(); }
 
     function loadDemoData(notify = false) {
       db = JSON.parse(JSON.stringify(DEMO_DB));
@@ -379,75 +352,43 @@
 
     async function saveDemoToSheet() {
       const btn = document.getElementById('btnSaveDemoSheet');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Guardando...';
-      }
-
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
       const demoPayload = {
         action: 'seedDemo',
         data: {
-          perfiles: DEMO_DB.perfiles.map(p => ({
-            ...p,
-            email: p.email || '',
-            numero_preferido: p.numero_preferido || '',
-            fecha_nacimiento: p.fecha_nacimiento || '',
-            pin_acceso: '',
-            activo: 'SI',
-            creado_en: new Date().toISOString().slice(0, 10)
-          })),
+          perfiles: DEMO_DB.perfiles.map(p => ({ ...p, email: '', numero_preferido: '', fecha_nacimiento: '', pin_acceso: '', activo: 'SI', creado_en: new Date().toISOString().slice(0, 10) })),
           membresias: DEMO_DB.membresias,
           solicitudes: DEMO_DB.solicitudes,
           est_historicas: DEMO_DB.est_historicas
         }
       };
-
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(demoPayload)
-        });
-        const rawText = await res.text();
-        const json = JSON.parse(rawText);
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(demoPayload) });
+        const json = JSON.parse(await res.text());
         if (json.ok) {
           const total = Object.values(json.added || {}).reduce((a, b) => a + b, 0);
-          showToast(total ? `Demo guardada en Sheet (${total} filas nuevas).` : 'Los datos demo ya estaban guardados en el Sheet.');
+          showToast(total ? `Demo guardada en Sheet (${total} filas nuevas).` : 'Los datos demo ya estaban guardados.');
           await loadData(false);
-        } else {
-          showToast(json.error || 'No se pudo guardar la demo en el Sheet.');
-        }
-      } catch (e) {
-        showToast(`Error de red: ${e.message || e}`);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Guardar Demo en Sheet';
-        }
-      }
+        } else { showToast(json.error || 'No se pudo guardar la demo.'); }
+      } catch (e) { showToast(`Error de red: ${e.message || e}`); }
+      finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Guardar Demo en Sheet'; } }
     }
 
     async function loadData(notify = false) {
       try {
         const res = await fetch(`${API_URL}?_t=${Date.now()}`);
-        const rawText = await res.text();
-        const json = JSON.parse(rawText);
+        const json = JSON.parse(await res.text());
         if (!json || !json.ok || !json.data) throw new Error(json?.error || 'Respuesta inválida de Apps Script');
-
         const raw = json.data;
         db = {
           perfiles: (raw.perfiles || []).map(normKeyRow),
           membresias: (raw.membresias || []).map(normKeyRow),
           solicitudes: (raw.solicitudes || []).map(normKeyRow),
-          est_historicas: (raw.est_historicas || []).map(normKeyRow)
+          est_historicas: (raw.est_historicas || []).map(normKeyRow),
+          partidos: (raw.partidos || []).map(normKeyRow),
+          eventos: (raw.eventos || []).map(normKeyRow)
         };
-
-        const hasData = db.perfiles.length > 0 || db.est_historicas.length > 0;
-        if (!hasData) {
-          loadDemoData(false);
-          return;
-        }
-
+        if (!db.perfiles.length && !db.est_historicas.length) { loadDemoData(false); return; }
         usingDemo = false;
         document.getElementById('demoBadge')?.classList.add('hidden');
         populateFilters();
@@ -481,13 +422,9 @@
       const prevPlayer = String(pSel.value || '').trim();
       pSel.innerHTML = perfiles.map(p => {
         const id = String(p.jugador_id || p.nombre_completo || '').trim();
-        const name = String(p.nombre_completo || id).trim();
-        return `<option value="${id}">${name}</option>`;
+        return `<option value="${id}">${String(p.nombre_completo || id).trim()}</option>`;
       }).join('') || '<option value="">Sin jugadores</option>';
-
-      if (prevPlayer && perfiles.some(p => String(p.jugador_id || '').trim() === prevPlayer)) {
-        pSel.value = prevPlayer;
-      }
+      if (prevPlayer && perfiles.some(p => String(p.jugador_id || '').trim() === prevPlayer)) pSel.value = prevPlayer;
 
       const torneos = Array.from(new Set(db.est_historicas.map(r => String(r.nombre_torneo || '').trim()).filter(Boolean)));
       tSel.innerHTML = '<option value="ALL">Todos los torneos</option>' + torneos.map(t => `<option value="${t}">${t}</option>`).join('');
@@ -495,24 +432,37 @@
       const fases = Array.from(new Set(db.est_historicas.map(r => String(r.fase_temporada || '').trim()).filter(Boolean)));
       fSel.innerHTML = '<option value="ALL">Todas las fases</option>' + fases.map(f => `<option value="${f}">${f}</option>`).join('');
 
+      const urlTorneo = new URLSearchParams(window.location.search).get('torneo');
+      if (urlTorneo) {
+        const matchEv = db.eventos.find(e => String(e.evento_id || '').trim() === urlTorneo);
+        const matchStat = db.est_historicas.find(r => String(r.id_torneo || '').trim() === urlTorneo);
+        const targetName = matchEv?.titulo || matchStat?.nombre_torneo || '';
+        if (targetName && Array.from(tSel.options).some(o => o.value === targetName)) tSel.value = targetName;
+      }
+
       updatePinUi();
     }
 
     function renderNextMatchCard(pid, allPlayerRows) {
-      const activeMem = db.membresias.find(m =>
-        String(m.jugador_id || '').trim() === pid &&
-        String(m.estado || '').toUpperCase() === 'ACTIVO'
-      );
+      const activeMem = db.membresias.find(m => String(m.jugador_id || '').trim() === pid && String(m.estado || '').toUpperCase() === 'ACTIVO');
       const lastMatch = allPlayerRows[allPlayerRows.length - 1] || {};
-      const torneoId = activeMem?.id_torneo || lastMatch.id_torneo || 'TOR-DEMO-2026';
+      const torneoId = new URLSearchParams(window.location.search).get('torneo') || activeMem?.id_torneo || lastMatch.id_torneo || 'TOR-2026-01';
       const torneoNombre = lastMatch.nombre_torneo || activeMem?.equipo_torneo || 'Próximo Torneo';
       const equipo = activeMem?.equipo_torneo || lastMatch.equipo || 'Clovers';
-      const rivalSugerido = lastMatch.rival ? `Revancha vs. ${lastMatch.rival}` : 'Por confirmar en fixture';
-      const href = `${ULTILEAGUE_URL}?torneo=${encodeURIComponent(torneoId)}`;
+
+      const latestOfficial = (db.partidos || [])
+        .filter(p => String(p.id_torneo || '').trim() === torneoId)
+        .sort((a, b) => String(b.fecha_partido || '').localeCompare(String(a.fecha_partido || '')))[0];
+
+      const rivalSugerido = latestOfficial
+        ? `Último marcador: ${latestOfficial.equipo_a} ${latestOfficial.goles_a} - ${latestOfficial.goles_b} ${latestOfficial.equipo_b}`
+        : (lastMatch.rival ? `Revancha vs. ${lastMatch.rival}` : 'Por confirmar en fixture');
+
+      const href = `${ULTILEAGUE_URL}?torneo=${encodeURIComponent(torneoId)}&rol=publico&bloqueado=1`;
 
       document.getElementById('nextMatchCard').innerHTML = `
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-steel">Radar de Próximo Torneo y Rival</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-steel">Radar de Torneo y Último Resultado</div>
           <div class="text-sm font-extrabold mt-0.5">${torneoNombre} <span class="text-cream/75 font-semibold">· ${equipo}</span></div>
           <div class="text-[11px] text-cream/80 mt-0.5"><i class="fa-solid fa-crosshairs text-crimson mr-1"></i> ${rivalSugerido}</div>
         </div>
@@ -525,36 +475,24 @@
     function renderEvolutionChart(rows) {
       const box = document.getElementById('evolutionChartBox');
       const bench = document.getElementById('avgBenchmarkLabel');
-      if (!rows.length) {
-        bench.textContent = '';
-        box.innerHTML = '<p class="text-xs text-navy/60">Sin partidos para graficar.</p>';
-        return;
-      }
-
+      if (!rows.length) { bench.textContent = ''; box.innerHTML = '<p class="text-xs text-navy/60">Sin partidos para graficar.</p>'; return; }
       const totals = rows.map(r => (Number(r.goles) || 0) + (Number(r.asistencias) || 0));
       const avg = totals.reduce((a, b) => a + b, 0) / totals.length;
       const maxVal = Math.max(1, ...totals, Math.ceil(avg));
       bench.textContent = `Promedio G+A: ${avg.toFixed(1)} por partido`;
-
-      const width = 640, height = 165, padX = 36, padY = 22;
-      const plotW = width - padX * 2, plotH = height - padY * 2;
-      const pts = totals.map((val, idx) => {
-        const x = rows.length === 1 ? width / 2 : padX + (idx / (rows.length - 1)) * plotW;
-        const y = padY + plotH - (val / maxVal) * plotH;
-        return { x, y, val, label: rows[idx].fase_temporada || rows[idx].rival || `P${idx + 1}` };
-      });
+      const width = 640, height = 165, padX = 36, padY = 22, plotW = width - padX * 2, plotH = height - padY * 2;
+      const pts = totals.map((val, idx) => ({
+        x: rows.length === 1 ? width / 2 : padX + (idx / (rows.length - 1)) * plotW,
+        y: padY + plotH - (val / maxVal) * plotH,
+        val,
+        label: rows[idx].fase_temporada || rows[idx].rival || `P${idx + 1}`
+      }));
       const avgY = padY + plotH - (avg / maxVal) * plotH;
-      const polyline = pts.map(p => `${p.x},${p.y}`).join(' ');
-
       box.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" class="w-full h-40">
           <line x1="${padX}" y1="${avgY}" x2="${width - padX}" y2="${avgY}" stroke="#679CBC" stroke-width="2" stroke-dasharray="5,5" />
-          <polyline fill="none" stroke="#C11720" stroke-width="3" points="${polyline}" />
-          ${pts.map(p => `
-            <circle cx="${p.x}" cy="${p.y}" r="5" fill="#0C324A" />
-            <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0C324A">${p.val}</text>
-            <text x="${p.x}" y="${height - 4}" text-anchor="middle" font-size="10" fill="#0C324A">${p.label}</text>
-          `).join('')}
+          <polyline fill="none" stroke="#C11720" stroke-width="3" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" />
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#0C324A" /><text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0C324A">${p.val}</text><text x="${p.x}" y="${height - 4}" text-anchor="middle" font-size="10" fill="#0C324A">${p.label}</text>`).join('')}
         </svg>
       `;
     }
@@ -562,12 +500,10 @@
     function renderPlayerHeaderAndTrajectory(pid, allPlayerRows) {
       const perfil = db.perfiles.find(p => String(p.jugador_id || '').trim() === pid) || {};
       const mems = db.membresias.filter(m => String(m.jugador_id || '').trim() === pid);
-
       const totG = allPlayerRows.reduce((s, r) => s + (Number(r.goles) || 0), 0);
       const totA = allPlayerRows.reduce((s, r) => s + (Number(r.asistencias) || 0), 0);
       const totD = allPlayerRows.reduce((s, r) => s + (Number(r.defensas) || 0), 0);
       const totCal = allPlayerRows.reduce((s, r) => s + (Number(r.callahans) || 0), 0);
-
       const badges = [];
       if (allPlayerRows.length >= 3) badges.push('Veterano de Cancha');
       if (totG + totA >= 10) badges.push('10+ Contribuciones');
@@ -584,48 +520,26 @@
           <p class="text-[11px] text-navy/65 mt-0.5">ID: ${pid || '—'} · Carrera: ${allPlayerRows.length} partidos · ${mems.length} membresía(s)</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          ${badges.length
-            ? badges.map(b => `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cream border border-steel/40 text-navy"><i class="fa-solid fa-award text-crimson mr-1"></i>${b}</span>`).join('')
-            : '<span class="text-[11px] text-navy/55">Juega más partidos para desbloquear insignias</span>'}
-          <button type="button" onclick="openStoryModal()" class="ml-1 text-[11px] font-bold px-3 py-1.5 rounded-full bg-crimson hover:bg-crimson/90 text-cream shadow-sm">
-            <i class="fa-brands fa-instagram mr-1"></i> Compartir Story
-          </button>
+          ${badges.length ? badges.map(b => `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cream border border-steel/40 text-navy"><i class="fa-solid fa-award text-crimson mr-1"></i>${b}</span>`).join('') : '<span class="text-[11px] text-navy/55">Juega más partidos para desbloquear insignias</span>'}
+          <button type="button" onclick="openStoryModal()" class="ml-1 text-[11px] font-bold px-3 py-1.5 rounded-full bg-crimson hover:bg-crimson/90 text-cream shadow-sm"><i class="fa-brands fa-instagram mr-1"></i> Compartir Story</button>
         </div>
       `;
-
       document.getElementById('careerCountLabel').textContent = `${mems.length} registro(s)`;
       document.getElementById('trajectoryList').innerHTML = mems.length ? mems.map(m => {
         const status = String(m.estado || 'ACTIVO').toUpperCase();
         const badgeCls = status === 'ACTIVO' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-cream text-navy border-steel/40';
         const period = [String(m.fecha_inicio || '').slice(0, 10), String(m.fecha_fin || '').slice(0, 10)].filter(Boolean).join(' → ') || 'Temporada actual';
-        return `
-          <div class="p-3 rounded-xl bg-cream/55 border border-steel/35 flex items-start justify-between gap-2">
-            <div>
-              <div class="font-extrabold text-navy">${m.club || m.equipo_torneo || 'Club'}</div>
-              <div class="text-[11px] text-navy/75">${m.rol || 'Jugador'} · ${m.id_torneo || 'General'}</div>
-              <div class="text-[10px] text-navy/60 mt-0.5">${period}</div>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${status}</span>
-          </div>
-        `;
-      }).join('') : '<p class="text-navy/60 col-span-2">Sin membresías registradas aún. Al aprobar una solicitud se sumará aquí.</p>';
+        return `<div class="p-3 rounded-xl bg-cream/55 border border-steel/35 flex items-start justify-between gap-2"><div><div class="font-extrabold text-navy">${m.club || m.equipo_torneo || 'Club'}</div><div class="text-[11px] text-navy/75">${m.rol || 'Jugador'} · ${m.id_torneo || 'General'}</div><div class="text-[10px] text-navy/60 mt-0.5">${period}</div></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${status}</span></div>`;
+      }).join('') : '<p class="text-navy/60 col-span-2">Sin membresías registradas aún.</p>';
     }
 
     function kpiCard(label, value, avgCurrent, avgCareer, accentCls, isFiltered) {
       let deltaHtml = '<span class="text-navy/55">Base histórica</span>';
       if (isFiltered && avgCareer > 0) {
         const diff = avgCurrent - avgCareer;
-        const sign = diff >= 0 ? '+' : '';
-        const cls = diff >= 0 ? 'text-emerald-700' : 'text-crimson';
-        deltaHtml = `<span class="${cls} font-bold">${sign}${diff.toFixed(1)} vs prom.</span>`;
+        deltaHtml = `<span class="${diff >= 0 ? 'text-emerald-700' : 'text-crimson'} font-bold">${diff >= 0 ? '+' : ''}${diff.toFixed(1)} vs prom.</span>`;
       }
-      return `
-        <div class="bg-white/95 rounded-2xl p-3 border border-steel/40">
-          <div class="text-[10px] font-bold text-navy/60 uppercase">${label}</div>
-          <div class="text-xl font-extrabold ${accentCls}">${value}</div>
-          <div class="text-[10px] text-navy/70">Prom: ${avgCurrent.toFixed(1)}/pj · ${deltaHtml}</div>
-        </div>
-      `;
+      return `<div class="bg-white/95 rounded-2xl p-3 border border-steel/40"><div class="text-[10px] font-bold text-navy/60 uppercase">${label}</div><div class="text-xl font-extrabold ${accentCls}">${value}</div><div class="text-[10px] text-navy/70">Prom: ${avgCurrent.toFixed(1)}/pj · ${deltaHtml}</div></div>`;
     }
 
     function renderDashboard() {
@@ -633,12 +547,8 @@
       const t = document.getElementById('selTournament').value;
       const f = document.getElementById('selPhase').value;
       const isFiltered = t !== 'ALL' || f !== 'ALL';
-
       const allPlayerRows = db.est_historicas.filter(r => String(r.jugador_id || '').trim() === pid);
-      const rows = allPlayerRows.filter(r =>
-        (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) &&
-        (f === 'ALL' || String(r.fase_temporada || '').trim() === f)
-      );
+      const rows = allPlayerRows.filter(r => (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) && (f === 'ALL' || String(r.fase_temporada || '').trim() === f));
 
       renderPlayerHeaderAndTrajectory(pid, allPlayerRows);
       renderNextMatchCard(pid, allPlayerRows);
@@ -646,83 +556,36 @@
       const sumField = (arr, key) => arr.reduce((s, r) => s + (Number(r[key]) || 0), 0);
       const avgOf = (arr, key) => arr.length ? sumField(arr, key) / arr.length : 0;
 
-      const g = sumField(rows, 'goles');
-      const a = sumField(rows, 'asistencias');
-      const d = sumField(rows, 'defensas');
-      const c = sumField(rows, 'callahans');
-
       document.getElementById('kpiGrid').innerHTML = [
-        kpiCard('Goles', g, avgOf(rows, 'goles'), avgOf(allPlayerRows, 'goles'), 'text-crimson', isFiltered),
-        kpiCard('Asistencias', a, avgOf(rows, 'asistencias'), avgOf(allPlayerRows, 'asistencias'), 'text-navy', isFiltered),
-        kpiCard('Defensas', d, avgOf(rows, 'defensas'), avgOf(allPlayerRows, 'defensas'), 'text-steel', isFiltered),
-        kpiCard('Callahans', c, avgOf(rows, 'callahans'), avgOf(allPlayerRows, 'callahans'), 'text-navy', isFiltered)
+        kpiCard('Goles', sumField(rows, 'goles'), avgOf(rows, 'goles'), avgOf(allPlayerRows, 'goles'), 'text-crimson', isFiltered),
+        kpiCard('Asistencias', sumField(rows, 'asistencias'), avgOf(rows, 'asistencias'), avgOf(allPlayerRows, 'asistencias'), 'text-navy', isFiltered),
+        kpiCard('Defensas', sumField(rows, 'defensas'), avgOf(rows, 'defensas'), avgOf(allPlayerRows, 'defensas'), 'text-steel', isFiltered),
+        kpiCard('Callahans', sumField(rows, 'callahans'), avgOf(rows, 'callahans'), avgOf(allPlayerRows, 'callahans'), 'text-navy', isFiltered)
       ].join('');
 
       renderEvolutionChart(rows);
-
-      document.getElementById('statsBody').innerHTML = rows.length ? rows.map(r => `
-        <tr>
-          <td class="py-1.5 px-2 whitespace-nowrap">${String(r.fecha_partido || '—').slice(0, 10)}</td>
-          <td class="py-1.5 px-2 font-bold">${r.nombre_torneo || '—'}</td>
-          <td class="py-1.5 px-2">${r.rival || '—'}</td>
-          <td class="py-1.5 px-1.5 text-center font-bold text-crimson">${r.goles || 0}</td>
-          <td class="py-1.5 px-1.5 text-center">${r.asistencias || 0}</td>
-          <td class="py-1.5 px-1.5 text-center">${r.defensas || 0}</td>
-          <td class="py-1.5 px-1.5 text-center">${r.callahans || 0}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="7" class="py-3 text-center text-navy/60">Sin registros para este filtro.</td></tr>';
+      document.getElementById('statsBody').innerHTML = rows.length ? rows.map(r => `<tr><td class="py-1.5 px-2 whitespace-nowrap">${String(r.fecha_partido || '—').slice(0, 10)}</td><td class="py-1.5 px-2 font-bold">${r.nombre_torneo || '—'}</td><td class="py-1.5 px-2">${r.rival || '—'}</td><td class="py-1.5 px-1.5 text-center font-bold text-crimson">${r.goles || 0}</td><td class="py-1.5 px-1.5 text-center">${r.asistencias || 0}</td><td class="py-1.5 px-1.5 text-center">${r.defensas || 0}</td><td class="py-1.5 px-1.5 text-center">${r.callahans || 0}</td></tr>`).join('') : '<tr><td colspan="7" class="py-3 text-center text-navy/60">Sin registros para este filtro.</td></tr>';
     }
 
     function renderRequests() {
       const box = document.getElementById('requestsList');
       box.innerHTML = db.solicitudes.length ? db.solicitudes.map(s => {
         const isPending = String(s.estado || '').toUpperCase() === 'PENDIENTE';
-        return `
-          <div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-bold">${s.nombre_jugador}</span> → <strong>${s.equipo_destino}</strong> (${s.nombre_torneo})
-              ${s.mensaje ? `<div class="text-[11px] text-navy/70">${s.mensaje}</div>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-steel/30">${s.estado}</span>
-              ${isPending ? (captainUnlocked ? `
-                <button type="button" onclick="reviewRequest('${s.solicitud_id}', 'APROBADA')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px]">Aprobar</button>
-                <button type="button" onclick="reviewRequest('${s.solicitud_id}', 'RECHAZADA')" class="px-2.5 py-1 rounded-lg bg-crimson text-cream font-bold text-[10px]">Rechazar</button>
-              ` : `
-                <button type="button" onclick="openPinModal('captain')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-navy font-bold text-[10px]"><i class="fa-solid fa-lock mr-1"></i>Desbloquear Capitán</button>
-              `) : ''}
-            </div>
-          </div>
-        `;
+        return `<div class="p-2.5 rounded-xl bg-cream/50 border border-steel/30 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold">${s.nombre_jugador}</span> → <strong>${s.equipo_destino}</strong> (${s.nombre_torneo})${s.mensaje ? `<div class="text-[11px] text-navy/70">${s.mensaje}</div>` : ''}</div><div class="flex items-center gap-1.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-steel/30">${s.estado}</span>${isPending ? (captainUnlocked ? `<button type="button" onclick="reviewRequest('${s.solicitud_id}', 'APROBADA')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px]">Aprobar</button><button type="button" onclick="reviewRequest('${s.solicitud_id}', 'RECHAZADA')" class="px-2.5 py-1 rounded-lg bg-crimson text-cream font-bold text-[10px]">Rechazar</button>` : `<button type="button" onclick="openPinModal('captain')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-navy font-bold text-[10px]"><i class="fa-solid fa-lock mr-1"></i>Desbloquear Capitán</button>`) : ''}</div></div>`;
       }).join('') : '<p class="text-navy/60">No hay solicitudes aún.</p>';
     }
 
     async function reviewRequest(solicitudId, estado) {
-      if (!captainUnlocked) {
-        openPinModal('captain');
-        return;
-      }
+      if (!captainUnlocked) { openPinModal('captain'); return; }
       const reviewer = (document.getElementById('reviewerName').value || 'Capitán').trim();
       const target = db.solicitudes.find(s => String(s.solicitud_id) === String(solicitudId));
-      if (target) {
-        target.estado = estado;
-        target.revisado_por = reviewer;
-      }
+      if (target) { target.estado = estado; target.revisado_por = reviewer; }
       renderRequests();
-
       if (!usingDemo) {
         try {
-          const res = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'updateRequestStatus', solicitud_id: solicitudId, estado, revisado_por: reviewer })
-          });
+          const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateRequestStatus', solicitud_id: solicitudId, estado, revisado_por: reviewer }) });
           const json = await res.json();
-          if (json.ok && estado === 'APROBADA') {
-            await loadData(false);
-            showToast(json.membership?.created ? 'Solicitud aprobada y membresía creada en el Sheet.' : 'Solicitud aprobada.');
-            return;
-          }
+          if (json.ok && estado === 'APROBADA') { await loadData(false); showToast(json.membership?.created ? 'Solicitud aprobada y membresía creada.' : 'Solicitud aprobada.'); return; }
         } catch (e) {}
       }
       showToast(`Solicitud ${estado.toLowerCase()}.`);
@@ -731,130 +594,49 @@
     async function submitRequest(e) {
       e.preventDefault();
       const currentPid = String(document.getElementById('selPlayer')?.value || '').trim();
-      const data = {
-        solicitud_id: 'SOL-' + Date.now().toString(36).toUpperCase(),
-        jugador_id: currentPid,
-        nombre_jugador: document.getElementById('reqPlayerName').value.trim(),
-        nombre_torneo: document.getElementById('reqTournament').value.trim(),
-        equipo_destino: document.getElementById('reqTeam').value.trim(),
-        mensaje: document.getElementById('reqMsg').value.trim(),
-        estado: 'PENDIENTE',
-        fecha: new Date().toISOString().slice(0, 10)
-      };
-
+      const data = { solicitud_id: 'SOL-' + Date.now().toString(36).toUpperCase(), jugador_id: currentPid, nombre_jugador: document.getElementById('reqPlayerName').value.trim(), nombre_torneo: document.getElementById('reqTournament').value.trim(), equipo_destino: document.getElementById('reqTeam').value.trim(), mensaje: document.getElementById('reqMsg').value.trim(), estado: 'PENDIENTE', fecha: new Date().toISOString().slice(0, 10) };
       db.solicitudes.unshift(data);
       renderRequests();
       e.target.reset();
-
-      if (!usingDemo) {
-        try {
-          await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'addRequest', data })
-          });
-        } catch (err) {}
-      }
+      if (!usingDemo) { try { await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addRequest', data }) }); } catch (err) {} }
       showToast('Solicitud enviada.');
     }
 
     function fillBridgeSample() {
-      const sample = [{
-        registro_id: 'E-BRIDGE-' + Date.now().toString(36).slice(-4).toUpperCase(),
-        jugador_id: 'J-TEST-01',
-        nombre_jugador: 'Camila Soto (Demo)',
-        id_torneo: 'TOR-DEMO-2026',
-        nombre_torneo: 'Copa Santiago 2026',
-        fecha_partido: new Date().toISOString().slice(0, 10),
-        equipo: 'Clovers',
-        rival: 'Los Andes',
-        fase_temporada: 'Exhibición',
-        goles: 2,
-        asistencias: 1,
-        defensas: 1,
-        callahans: 0
-      }];
-      document.getElementById('bridgePayload').value = JSON.stringify(sample, null, 2);
+      document.getElementById('bridgePayload').value = JSON.stringify([{ registro_id: 'E-BRIDGE-' + Date.now().toString(36).slice(-4).toUpperCase(), jugador_id: 'J-TEST-01', nombre_jugador: 'Camila Soto (Demo)', id_torneo: 'TOR-2026-01', nombre_torneo: 'Copa Santiago 2026', fecha_partido: new Date().toISOString().slice(0, 10), equipo: 'Clovers', rival: 'Los Andes', fase_temporada: 'Exhibición', goles: 2, asistencias: 1, defensas: 1, callahans: 0 }], null, 2);
     }
 
     async function sendBridgeBatch() {
-      if (!captainUnlocked) {
-        openPinModal('captain');
-        return;
-      }
+      if (!captainUnlocked) { openPinModal('captain'); return; }
       let rows;
-      try {
-        rows = JSON.parse(document.getElementById('bridgePayload').value || '[]');
-        if (!Array.isArray(rows) || !rows.length) throw new Error('Debe ser un array no vacío');
-      } catch (err) {
-        showToast(`JSON inválido: ${err.message}`);
-        return;
-      }
-
+      try { rows = JSON.parse(document.getElementById('bridgePayload').value || '[]'); if (!Array.isArray(rows) || !rows.length) throw new Error('Debe ser un array no vacío'); }
+      catch (err) { showToast(`JSON inválido: ${err.message}`); return; }
       const btn = document.getElementById('btnSendBridge');
-      btn.disabled = true;
-      btn.textContent = 'Enviando...';
+      btn.disabled = true; btn.textContent = 'Enviando...';
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'addStatsBatch', rows })
-        });
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addStatsBatch', rows }) });
         const json = await res.json();
-        if (json.ok) {
-          showToast(`Puente OK: ${json.added} agregado(s), ${json.skipped} omitido(s).`);
-          await loadData(false);
-        } else {
-          showToast(json.error || 'Error en el puente.');
-        }
-      } catch (e) {
-        showToast('Error de red al enviar lote.');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Enviar Lote a EST_HISTORICAS';
-      }
+        if (json.ok) { showToast(`Puente OK: ${json.added} agregado(s), ${json.skipped} omitido(s).`); await loadData(false); }
+        else { showToast(json.error || 'Error en el puente.'); }
+      } catch (e) { showToast('Error de red al enviar lote.'); }
+      finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Enviar Lote a EST_HISTORICAS'; }
     }
 
     function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
-
-    function openStoryModal() {
-      const pid = String(document.getElementById('selPlayer').value || '').trim();
-      if (!pid) { showToast('Selecciona un jugador primero.'); return; }
-      drawStoryCard(pid);
-      document.getElementById('storyModal').classList.remove('hidden');
-    }
-
-    function closeStoryModal() {
-      document.getElementById('storyModal').classList.add('hidden');
-    }
+    function openStoryModal() { const pid = String(document.getElementById('selPlayer').value || '').trim(); if (!pid) { showToast('Selecciona un jugador primero.'); return; } drawStoryCard(pid); document.getElementById('storyModal').classList.remove('hidden'); }
+    function closeStoryModal() { document.getElementById('storyModal').classList.add('hidden'); }
 
     function drawStoryCard(pid) {
-      const canvas = document.getElementById('storyCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height;
-
-      const t = document.getElementById('selTournament').value;
-      const f = document.getElementById('selPhase').value;
+      const canvas = document.getElementById('storyCanvas'), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+      const t = document.getElementById('selTournament').value, f = document.getElementById('selPhase').value;
       const perfil = db.perfiles.find(p => String(p.jugador_id || '').trim() === pid) || {};
       const allPlayerRows = db.est_historicas.filter(r => String(r.jugador_id || '').trim() === pid);
-      const rows = allPlayerRows.filter(r =>
-        (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) &&
-        (f === 'ALL' || String(r.fase_temporada || '').trim() === f)
-      );
-
+      const rows = allPlayerRows.filter(r => (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) && (f === 'ALL' || String(r.fase_temporada || '').trim() === f));
       const sumField = (arr, key) => arr.reduce((s, r) => s + (Number(r[key]) || 0), 0);
-      const g = sumField(rows, 'goles'), a = sumField(rows, 'asistencias'), d = sumField(rows, 'defensas'), cal = sumField(rows, 'callahans');
-      const pj = rows.length || 0;
+      const g = sumField(rows, 'goles'), a = sumField(rows, 'asistencias'), d = sumField(rows, 'defensas'), cal = sumField(rows, 'callahans'), pj = rows.length || 0;
       const avg = (v) => pj ? (v / pj).toFixed(1) : '0.0';
-
       const totG = sumField(allPlayerRows, 'goles'), totA = sumField(allPlayerRows, 'asistencias'), totD = sumField(allPlayerRows, 'defensas'), totCal = sumField(allPlayerRows, 'callahans');
       const badges = [];
       if (allPlayerRows.length >= 3) badges.push('Veterano de Cancha');
@@ -862,54 +644,19 @@
       if (totD >= 5) badges.push('Muralla Defensiva');
       if (totCal >= 1) badges.push('Callahan Club');
 
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#0C324A');
-      grad.addColorStop(1, '#072030');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = '#C11720';
-      ctx.fillRect(0, 0, W, 22);
-
-      ctx.strokeStyle = 'rgba(103, 156, 188, 0.14)';
-      ctx.lineWidth = 26;
-      ctx.beginPath();
-      ctx.arc(W - 110, 260, 240, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#C11720';
-      ctx.font = '800 54px system-ui, -apple-system, sans-serif';
-      ctx.fillText('ULTI', 90, 145);
+      const grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, '#0C324A'); grad.addColorStop(1, '#072030');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#C11720'; ctx.fillRect(0, 0, W, 22);
+      ctx.fillStyle = '#C11720'; ctx.font = '800 54px system-ui, -apple-system, sans-serif'; ctx.fillText('ULTI', 90, 145);
       const ultiW = ctx.measureText('ULTI').width;
-      ctx.fillStyle = '#FEF1D5';
-      ctx.fillText('LEAGUE', 90 + ultiW, 145);
-      ctx.fillStyle = '#679CBC';
-      ctx.font = '700 32px system-ui, -apple-system, sans-serif';
-      ctx.fillText('PLAYERHUB · STATS CARD', 90, 195);
+      ctx.fillStyle = '#FEF1D5'; ctx.fillText('LEAGUE', 90 + ultiW, 145);
+      ctx.fillStyle = '#679CBC'; ctx.font = '700 32px system-ui, -apple-system, sans-serif'; ctx.fillText('PLAYERHUB · STATS CARD', 90, 195);
 
-      roundRectPath(ctx, 76, 260, W - 152, 1360, 44);
-      ctx.fillStyle = '#FEF1D5';
-      ctx.fill();
-
+      roundRectPath(ctx, 76, 260, W - 152, 1360, 44); ctx.fillStyle = '#FEF1D5'; ctx.fill();
       const playerName = String(perfil.nombre_completo || pid).replace(/\s*\(Demo\)\s*/i, '');
-      ctx.fillStyle = '#0C324A';
-      ctx.font = '900 72px system-ui, -apple-system, sans-serif';
-      ctx.fillText(playerName.slice(0, 20), 130, 395);
-
-      ctx.fillStyle = '#C11720';
-      ctx.font = '800 38px system-ui, -apple-system, sans-serif';
-      ctx.fillText([perfil.posicion || 'Jugador', perfil.club_actual || 'Sin club'].join(' · ').toUpperCase(), 130, 455);
-
-      ctx.fillStyle = '#0C324A';
-      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`${t === 'ALL' ? 'RESUMEN HISTÓRICO' : t.toUpperCase()} · ${pj} PARTIDO${pj === 1 ? '' : 'S'}`, 130, 520);
-
-      ctx.strokeStyle = 'rgba(103, 156, 188, 0.5)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(130, 560);
-      ctx.lineTo(W - 130, 560);
-      ctx.stroke();
+      ctx.fillStyle = '#0C324A'; ctx.font = '900 72px system-ui, -apple-system, sans-serif'; ctx.fillText(playerName.slice(0, 20), 130, 395);
+      ctx.fillStyle = '#C11720'; ctx.font = '800 38px system-ui, -apple-system, sans-serif'; ctx.fillText([perfil.posicion || 'Jugador', perfil.club_actual || 'Sin club'].join(' · ').toUpperCase(), 130, 455);
+      ctx.fillStyle = '#0C324A'; ctx.font = '700 30px system-ui, -apple-system, sans-serif'; ctx.fillText(`${t === 'ALL' ? 'RESUMEN HISTÓRICO' : t.toUpperCase()} · ${pj} PARTIDO${pj === 1 ? '' : 'S'}`, 130, 520);
 
       const kpis = [
         { label: 'GOLES', value: String(g), sub: `${avg(g)} / partido`, color: '#C11720' },
@@ -917,52 +664,15 @@
         { label: 'DEFENSAS', value: String(d), sub: `${avg(d)} / partido`, color: '#679CBC' },
         { label: 'CALLAHANS', value: String(cal), sub: `${pj} PJ`, color: '#0C324A' }
       ];
-
       kpis.forEach((k, i) => {
-        const x = 130 + (i % 2) * 430;
-        const y = 620 + Math.floor(i / 2) * 340;
-        roundRectPath(ctx, x, y, 390, 300, 32);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(103, 156, 188, 0.45)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.fillStyle = '#0C324A';
-        ctx.font = '800 28px system-ui, -apple-system, sans-serif';
-        ctx.fillText(k.label, x + 36, y + 66);
-        ctx.fillStyle = k.color;
-        ctx.font = '900 120px system-ui, -apple-system, sans-serif';
-        ctx.fillText(k.value, x + 36, y + 200);
-        ctx.fillStyle = 'rgba(12, 50, 74, 0.72)';
-        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
-        ctx.fillText(k.sub, x + 36, y + 258);
+        const x = 130 + (i % 2) * 430, y = 620 + Math.floor(i / 2) * 340;
+        roundRectPath(ctx, x, y, 390, 300, 32); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.fillStyle = '#0C324A'; ctx.font = '800 28px system-ui, -apple-system, sans-serif'; ctx.fillText(k.label, x + 36, y + 66);
+        ctx.fillStyle = k.color; ctx.font = '900 120px system-ui, -apple-system, sans-serif'; ctx.fillText(k.value, x + 36, y + 200);
+        ctx.fillStyle = 'rgba(12, 50, 74, 0.72)'; ctx.font = '700 28px system-ui, -apple-system, sans-serif'; ctx.fillText(k.sub, x + 36, y + 258);
       });
 
-      ctx.fillStyle = '#0C324A';
-      ctx.font = '800 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText('INSIGNIAS DESTACADAS', 130, 1345);
-
-      let bx = 130, by = 1385;
-      (badges.length ? badges.slice(0, 3) : ['En progreso']).forEach(b => {
-        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
-        const bw = ctx.measureText(b).width + 58;
-        if (bx + bw > W - 120) { bx = 130; by += 82; }
-        roundRectPath(ctx, bx, by, bw, 62, 31);
-        ctx.fillStyle = '#0C324A';
-        ctx.fill();
-        ctx.fillStyle = '#FEF1D5';
-        ctx.fillText(b, bx + 29, by + 41);
-        bx += bw + 18;
-      });
-
-      ctx.fillStyle = '#679CBC';
-      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText('ulti99.github.io/PlayerHub', 90, H - 140);
-      ctx.fillStyle = 'rgba(254, 241, 213, 0.75)';
-      ctx.font = '600 26px system-ui, -apple-system, sans-serif';
-      ctx.fillText('Generado desde tu historial oficial · Ultileague', 90, H - 90);
-
+      ctx.fillStyle = '#679CBC'; ctx.font = '700 30px system-ui, -apple-system, sans-serif'; ctx.fillText('ulti99.github.io/PlayerHub', 90, H - 140);
       lastStoryFileName = `story-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
     }
 
@@ -979,10 +689,7 @@
         if (!blob) return;
         const file = new File([blob], lastStoryFileName, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: 'Mis stats en Ultileague Players' });
-            return;
-          } catch (_) {}
+          try { await navigator.share({ files: [file], title: 'Mis stats en Ultileague Players' }); return; } catch (_) {}
         }
         downloadStoryCard();
       }, 'image/png');
