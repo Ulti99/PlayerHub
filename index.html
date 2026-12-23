@@ -401,10 +401,13 @@
           </div>
           <p class="text-[11px] text-navy/65 mt-0.5">ID: ${pid || '—'} · Carrera: ${allPlayerRows.length} partidos · ${mems.length} membresía(s)</p>
         </div>
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
           ${badges.length
             ? badges.map(b => `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cream border border-steel/40 text-navy"><i class="fa-solid fa-award text-crimson mr-1"></i>${b}</span>`).join('')
             : '<span class="text-[11px] text-navy/55">Juega más partidos para desbloquear insignias</span>'}
+          <button type="button" onclick="openStoryModal()" class="ml-1 text-[11px] font-bold px-3 py-1.5 rounded-full bg-crimson hover:bg-crimson/90 text-cream shadow-sm">
+            <i class="fa-brands fa-instagram mr-1"></i> Compartir Story
+          </button>
         </div>
       `;
 
@@ -569,8 +572,249 @@
       }
       showToast('Solicitud enviada.');
     }
+let lastStoryFileName = 'ultileague-story.png';
 
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function openStoryModal() {
+      const pid = String(document.getElementById('selPlayer').value || '').trim();
+      if (!pid) {
+        showToast('Selecciona un jugador primero.');
+        return;
+      }
+      drawStoryCard(pid);
+      document.getElementById('storyModal').classList.remove('hidden');
+    }
+
+    function closeStoryModal() {
+      document.getElementById('storyModal').classList.add('hidden');
+    }
+
+    function drawStoryCard(pid) {
+      const canvas = document.getElementById('storyCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const t = document.getElementById('selTournament').value;
+      const f = document.getElementById('selPhase').value;
+      const perfil = db.perfiles.find(p => String(p.jugador_id || '').trim() === pid) || {};
+      const allPlayerRows = db.est_historicas.filter(r => String(r.jugador_id || '').trim() === pid);
+      const rows = allPlayerRows.filter(r =>
+        (t === 'ALL' || String(r.nombre_torneo || '').trim() === t) &&
+        (f === 'ALL' || String(r.fase_temporada || '').trim() === f)
+      );
+
+      const sumField = (arr, key) => arr.reduce((s, r) => s + (Number(r[key]) || 0), 0);
+      const g = sumField(rows, 'goles');
+      const a = sumField(rows, 'asistencias');
+      const d = sumField(rows, 'defensas');
+      const cal = sumField(rows, 'callahans');
+      const pj = rows.length || 0;
+      const avg = (v) => pj ? (v / pj).toFixed(1) : '0.0';
+
+      const totG = sumField(allPlayerRows, 'goles');
+      const totA = sumField(allPlayerRows, 'asistencias');
+      const totD = sumField(allPlayerRows, 'defensas');
+      const totCal = sumField(allPlayerRows, 'callahans');
+
+      const badges = [];
+      if (allPlayerRows.length >= 3) badges.push('Veterano de Cancha');
+      if (totG + totA >= 10) badges.push('10+ Contribuciones');
+      if (totD >= 5) badges.push('Muralla Defensiva');
+      if (totCal >= 1) badges.push('Callahan Club');
+
+      // Fondo Navy con acentos
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#0C324A');
+      grad.addColorStop(1, '#072030');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#C11720';
+      ctx.fillRect(0, 0, W, 22);
+
+      // Disco decorativo sutil
+      ctx.strokeStyle = 'rgba(103, 156, 188, 0.14)';
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      ctx.arc(W - 110, 260, 240, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Marca superior
+      ctx.fillStyle = '#C11720';
+      ctx.font = '800 54px system-ui, -apple-system, sans-serif';
+      ctx.fillText('ULTI', 90, 145);
+      const ultiW = ctx.measureText('ULTI').width;
+      ctx.fillStyle = '#FEF1D5';
+      ctx.fillText('LEAGUE', 90 + ultiW, 145);
+      ctx.fillStyle = '#679CBC';
+      ctx.font = '700 32px system-ui, -apple-system, sans-serif';
+      ctx.fillText('PLAYERHUB · STATS CARD', 90, 195);
+
+      // Tarjeta central Cream
+      roundRectPath(ctx, 76, 260, W - 152, 1360, 44);
+      ctx.fillStyle = '#FEF1D5';
+      ctx.fill();
+
+      // Nombre jugador
+      const playerName = String(perfil.nombre_completo || pid).replace(/\s*\(Demo\)\s*/i, '');
+      ctx.fillStyle = '#0C324A';
+      ctx.font = '900 72px system-ui, -apple-system, sans-serif';
+      ctx.fillText(playerName.slice(0, 20), 130, 395);
+
+      // Subtítulo club / posición
+      const meta = [perfil.posicion || 'Jugador', perfil.club_actual || 'Sin club'].join(' · ');
+      ctx.fillStyle = '#C11720';
+      ctx.font = '800 38px system-ui, -apple-system, sans-serif';
+      ctx.fillText(meta.toUpperCase(), 130, 455);
+
+      // Torneo filtrado
+      const scopeLabel = t === 'ALL' ? 'RESUMEN HISTÓRICO' : t.toUpperCase();
+      ctx.fillStyle = '#0C324A';
+      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${scopeLabel} · ${pj} PARTIDO${pj === 1 ? '' : 'S'}`, 130, 520);
+
+      // Línea divisoria
+      ctx.strokeStyle = 'rgba(103, 156, 188, 0.5)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(130, 560);
+      ctx.lineTo(W - 130, 560);
+      ctx.stroke();
+
+      // Grid 2x2 KPIs
+      const kpis = [
+        { label: 'GOLES', value: String(g), sub: `${avg(g)} / partido`, color: '#C11720' },
+        { label: 'ASISTENCIAS', value: String(a), sub: `${avg(a)} / partido`, color: '#0C324A' },
+        { label: 'DEFENSAS', value: String(d), sub: `${avg(d)} / partido`, color: '#679CBC' },
+        { label: 'CALLAHANS', value: String(cal), sub: `${pj} PJ`, color: '#0C324A' }
+      ];
+
+      const cardW = 390;
+      const cardH = 300;
+      const gap = 40;
+      const startX = 130;
+      const startY = 620;
+
+      kpis.forEach((k, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x = startX + col * (cardW + gap);
+        const y = startY + row * (cardH + gap);
+
+        roundRectPath(ctx, x, y, cardW, cardH, 32);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(103, 156, 188, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0C324A';
+        ctx.font = '800 28px system-ui, -apple-system, sans-serif';
+        ctx.fillText(k.label, x + 36, y + 66);
+
+        ctx.fillStyle = k.color;
+        ctx.font = '900 120px system-ui, -apple-system, sans-serif';
+        ctx.fillText(k.value, x + 36, y + 200);
+
+        ctx.fillStyle = 'rgba(12, 50, 74, 0.72)';
+        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+        ctx.fillText(k.sub, x + 36, y + 258);
+      });
+
+      // Insignias
+      ctx.fillStyle = '#0C324A';
+      ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('INSIGNIAS DESTACADAS', 130, 1345);
+
+      const shownBadges = badges.length ? badges.slice(0, 3) : ['En progreso'];
+      let bx = 130;
+      let by = 1385;
+      shownBadges.forEach(b => {
+        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+        const bw = ctx.measureText(b).width + 58;
+        if (bx + bw > W - 120) {
+          bx = 130;
+          by += 82;
+        }
+        roundRectPath(ctx, bx, by, bw, 62, 31);
+        ctx.fillStyle = '#0C324A';
+        ctx.fill();
+        ctx.fillStyle = '#FEF1D5';
+        ctx.fillText(b, bx + 29, by + 41);
+        bx += bw + 18;
+      });
+
+      // Pie de página
+      ctx.fillStyle = '#679CBC';
+      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('ulti99.github.io/PlayerHub', 90, H - 140);
+      ctx.fillStyle = 'rgba(254, 241, 213, 0.75)';
+      ctx.font = '600 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Generado desde tu historial oficial · Ultileague', 90, H - 90);
+
+      lastStoryFileName = `story-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    }
+
+    function downloadStoryCard() {
+      const canvas = document.getElementById('storyCanvas');
+      const link = document.createElement('a');
+      link.download = lastStoryFileName;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Tarjeta PNG descargada.');
+    }
+
+    async function shareStoryCard() {
+      const canvas = document.getElementById('storyCanvas');
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], lastStoryFileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Mis stats en Ultileague Players',
+              text: 'Revisa mi tarjeta de rendimiento en Ultileague Players'
+            });
+            return;
+          } catch (_) {}
+        }
+        downloadStoryCard();
+      }, 'image/png');
+    }
     loadData(false);
   </script>
+
+<!-- MODAL TARJETA INSTAGRAM STORY -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden bg-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl border border-steel/40">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-navy"><i class="fa-brands fa-instagram text-crimson mr-1"></i> Tarjeta para Instagram Stories</h3>
+        <button type="button" onclick="closeStoryModal()" class="text-navy/60 hover:text-crimson text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="flex justify-center bg-cream/60 rounded-xl p-2 border border-steel/30">
+        <canvas id="storyCanvas" width="1080" height="1920" class="w-full max-h-[60vh] object-contain rounded-lg shadow"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" onclick="downloadStoryCard()" class="bg-navy hover:bg-navy/90 text-cream font-bold py-2.5 px-3 rounded-xl">
+          <i class="fa-solid fa-download mr-1"></i> Descargar PNG
+        </button>
+        <button type="button" onclick="shareStoryCard()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold py-2.5 px-3 rounded-xl">
+          <i class="fa-solid fa-share-nodes mr-1"></i> Compartir
+        </button>
+      </div>
+    </div>
+  </div>
+  
 </body>
 </html>
